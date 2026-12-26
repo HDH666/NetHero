@@ -16,8 +16,6 @@ struct PreferencesView: View {
                 .labelsHidden()
             }
 
-            Toggle("显示方向箭头（加宽）", isOn: $settings.arrows)
-
             Text("上排上传，下排下载，单位自动换算。点击菜单栏可查看本次累计流量。统计 Wi-Fi 和有线网卡。")
                 .font(.caption)
                 .foregroundStyle(.secondary)

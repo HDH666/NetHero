@@ -40,15 +40,10 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    @Published var arrows: Bool {
-        didSet { defaults.set(arrows, forKey: Keys.arrows) }
-    }
-
     private let defaults: UserDefaults
 
     private init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        arrows = defaults.bool(forKey: Keys.arrows)
         refreshInterval = RefreshIntervalOption(
             rawValue: defaults.string(forKey: Keys.refreshInterval) ?? ""
         ) ?? .oneSecond
@@ -56,6 +51,5 @@ final class AppSettings: ObservableObject {
 }
 
 private enum Keys {
-    static let arrows = "settings.arrows"
     static let refreshInterval = "settings.refreshInterval"
 }

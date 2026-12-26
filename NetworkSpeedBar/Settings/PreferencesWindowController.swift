@@ -8,7 +8,7 @@ final class PreferencesWindowController: NSWindowController {
 
         let hostingController = NSHostingController(rootView: rootView)
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 320, height: 180),
+            contentRect: NSRect(x: 0, y: 0, width: 320, height: 140),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -16,7 +16,7 @@ final class PreferencesWindowController: NSWindowController {
 
         window.title = "偏好设置"
         window.isReleasedWhenClosed = false
-        window.contentMinSize = NSSize(width: 320, height: 180)
+        window.contentMinSize = NSSize(width: 320, height: 140)
         window.center()
         window.contentViewController = hostingController
 
