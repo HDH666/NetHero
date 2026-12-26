@@ -45,11 +45,11 @@ NetHero/
 │   ├── NetworkTrafficMonitor.swift   Read counters, calculate rates and totals
 │   ├── TrafficFormatter.swift        Choose units and shorten numbers
 │   ├── SpeedRenderer.swift           Draw both rows, arrows and units
-│   └── Resources/                    App icon and Info.plist
+│   └── Resources/                    Compact app icon and Info.plist
 ├── Tests/                            Swift regression tests
 ├── NetHero.xcodeproj/                Xcode project and test scheme
 ├── App.xcconfig                      Version and system requirements
-├── docs/                             README artwork
+├── docs/                             Full-quality README artwork and AppIcon-original.icns
 ├── .github/workflows/                CI and release workflows
 └── scripts/                          Build, test and packaging scripts
     ├── build.sh                      Build and sign the app

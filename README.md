@@ -45,11 +45,11 @@ NetHero/
 │   ├── NetworkTrafficMonitor.swift   读取网卡数据，计算速度和累计流量
 │   ├── TrafficFormatter.swift        选择单位，缩短数字
 │   ├── SpeedRenderer.swift           绘制两行数字、箭头和单位
-│   └── Resources/                    应用图标和配置信息
+│   └── Resources/                    压缩版应用图标和配置信息
 ├── Tests/                            Swift 回归测试
 ├── NetHero.xcodeproj/                Xcode 工程和测试方案
 ├── App.xcconfig                      版本号和系统要求
-├── docs/                             README 插图
+├── docs/                             高清 README 插图和原版 AppIcon-original.icns
 ├── .github/workflows/                自动测试和发布打包
 └── scripts/                          构建、测试和打包
     ├── build.sh                      编译和签名
