@@ -4,7 +4,7 @@
 
 A compact macOS menu bar network monitor based on [eiis/NetworkSpeedBar v1.1.0](https://github.com/eiis/NetworkSpeedBar/tree/v1.1.0). The 34-point status item uses the macOS system font and always shows ↑ upload above ↓ download.
 
-Click the rates for session totals, reset, preferences and quit. A second launch reopens preferences if the menu bar is crowded. In preferences, pick a 0.5, 1 or 2 second interval. Session totals scale automatically. The compact title always uses abbreviated automatic units, with 1024 bytes per K.
+The AppKit app samples once per second. Click the rates to see session totals, reset the counters or quit. Session totals scale automatically. The compact title always uses abbreviated automatic units, with 1024 bytes per K.
 
 The app samples 64-bit counters on active en-numbered interfaces, including Wi-Fi and Ethernet. It includes local traffic and skips separate tunnel counts. It does not measure your line capacity. Each interface establishes its own baseline. Disconnected interfaces and counter resets do not subtract traffic from other interfaces.
 
@@ -20,6 +20,6 @@ cd NetworkSpeedBar
 open .build/NetworkSpeedBar.app
 ```
 
-This fork has its own bundle ID and settings. The upstream Homebrew cask and DMG install the upstream version. The original design notes and task list are preserved for historical context.
+This fork has its own bundle ID. The upstream Homebrew cask and DMG install the upstream version. The original design notes and task list are preserved for historical context.
 
 [MIT license](LICENSE)
