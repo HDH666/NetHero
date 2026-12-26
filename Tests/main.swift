@@ -5,30 +5,30 @@ let examples: [(UInt64, String)] = [
     (10 << 20,"10M"), (999 << 20,"999M"), (1 << 30,"1.0G"), (.max,"16E")
 ]
 for (bytes, expected) in examples {
-    precondition(SpeedFormatter.tiny(bytes).label == expected, "Unexpected abbreviation for \(bytes)")
+    precondition(TrafficFormatter.formatSpeed(bytes).label == expected, "Unexpected abbreviation for \(bytes)")
 }
-let start = SpeedSnapshot(links: [
-    1: LinkBytes(rx: 4_294_967_294, tx: 90),
-    2: LinkBytes(rx: 200, tx: 100)
+let start = TrafficSnapshot(links: [
+    1: TrafficBytes(rx: 4_294_967_294, tx: 90),
+    2: TrafficBytes(rx: 200, tx: 100)
 ], time: 1)
-let next = SpeedSnapshot(links: [
-    1: LinkBytes(rx: 4_294_967_300, tx: 12),
-    3: LinkBytes(rx: 5_000_000, tx: 5_000_000)
+let next = TrafficSnapshot(links: [
+    1: TrafficBytes(rx: 4_294_967_300, tx: 12),
+    3: TrafficBytes(rx: 5_000_000, tx: 5_000_000)
 ], time: 2)
 let delta = next.delta(from: start)
 precondition(delta.rx == 6 && delta.tx == 0)
 
-let monitor = NetworkMonitor()
-func snapshot(_ seconds: Double, _ rx: UInt64) -> SpeedSnapshot {
-    SpeedSnapshot(links: [1: LinkBytes(rx: rx, tx: rx / 2)], time: seconds)
+let monitor = NetworkTrafficMonitor()
+func snapshot(_ seconds: Double, _ rx: UInt64) -> TrafficSnapshot {
+    TrafficSnapshot(links: [1: TrafficBytes(rx: rx, tx: rx / 2)], time: seconds)
 }
 monitor.record(snapshot(0, 100))
-precondition(monitor.speed == nil && monitor.total == LinkBytes())
+precondition(monitor.speed == nil && monitor.total == TrafficBytes())
 monitor.record(snapshot(2, 2148))
-precondition(monitor.speed == LinkBytes(rx: 1024, tx: 512))
+precondition(monitor.speed == TrafficBytes(rx: 1024, tx: 512))
 monitor.record(nil)
 precondition(monitor.speed == nil && monitor.total.rx == 2048)
-precondition(SpeedFormatter.tiny(monitor.speed?.rx).label == "–")
+precondition(TrafficFormatter.formatSpeed(monitor.speed?.rx).label == "–")
 monitor.record(snapshot(6, 4196))
 precondition(monitor.total.rx == 4096 && monitor.speed?.rx == 512)
 monitor.record(nil)
@@ -36,19 +36,19 @@ monitor.record(nil)
 monitor.record(snapshot(12, 6244))
 precondition(monitor.total.rx == 6144 && monitor.speed == nil)
 monitor.record(snapshot(14, 6244))
-precondition(monitor.speed == LinkBytes())
+precondition(monitor.speed == TrafficBytes())
 monitor.record(snapshot(15, 7000), reset: true)
-precondition(monitor.total == LinkBytes() && monitor.speed == nil)
+precondition(monitor.total == TrafficBytes() && monitor.speed == nil)
 monitor.record(snapshot(17, 7100))
 precondition(monitor.total.rx == 100 && monitor.speed?.rx == 50)
 monitor.record(nil, reset: true)
 monitor.record(snapshot(19, 9000))
-precondition(monitor.total == LinkBytes() && monitor.speed == nil)
+precondition(monitor.total == TrafficBytes() && monitor.speed == nil)
 monitor.record(snapshot(24, 9100))
 precondition(monitor.total.rx == 100 && monitor.speed == nil)
-monitor.record(SpeedSnapshot(links: [:], time: 26))
+monitor.record(TrafficSnapshot(links: [:], time: 26))
 monitor.record(snapshot(28, 20_000))
-precondition(monitor.total.rx == 100 && monitor.speed == LinkBytes())
+precondition(monitor.total.rx == 100 && monitor.speed == TrafficBytes())
 print("Baseline, failed reads, recovery, long gaps and resets passed.")
 
 func record(_ name: String, index: UInt16) -> Data {
@@ -65,10 +65,10 @@ func record(_ name: String, index: UInt16) -> Data {
     return withUnsafeBytes(of: header) { Data($0) } + withUnsafeBytes(of: addr) { Data($0) }
 }
 let records = record("en0", index: 1) + record("utun2", index: 2) + record("en0x", index: 3)
-let result = records.withUnsafeBytes { NetworkMonitor.parse($0) }
+let result = records.withUnsafeBytes { NetworkTrafficMonitor.parse($0) }
 precondition(result?.count == 1 && result?[1]?.rx == 5_000_000_000)
-precondition(records.dropLast().withUnsafeBytes { NetworkMonitor.parse($0) } == nil)
-precondition(SpeedFormatter.formatBytes(1 << 21) == "2.00 MB")
+precondition(records.dropLast().withUnsafeBytes { NetworkTrafficMonitor.parse($0) } == nil)
+precondition(TrafficFormatter.formatBytes(1 << 21) == "2.00 MB")
 print("Formatting, interface changes, 64-bit counters and VPN exclusion passed.")
 
 // Compare rendered columns, including the two rows at Retina scale.
@@ -92,7 +92,7 @@ func columns(_ value: RateText, scale: Int) -> ([UInt8], [UInt8]) {
     return (pixels(0..<(6 * scale)), pixels((23 * scale)..<width))
 }
 for scale in [1, 2] {
-    let arrow = columns(SpeedFormatter.tiny(0), scale: scale).0
+    let arrow = columns(TrafficFormatter.formatSpeed(0), scale: scale).0
     precondition(arrow.contains { $0 != 0 })
     for unit in ["B", "K", "M", "G"] {
         let suffix = columns(RateText(number: "0", unit: unit), scale: scale).1
@@ -105,4 +105,4 @@ for scale in [1, 2] {
 }
 print("Arrow and unit columns are stable at 1x and 2x.")
 
-precondition(columns(SpeedFormatter.tiny(nil), scale: 2).1.allSatisfy { $0 == 0 })
+precondition(columns(TrafficFormatter.formatSpeed(nil), scale: 2).1.allSatisfy { $0 == 0 })

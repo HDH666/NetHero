@@ -3,7 +3,7 @@ import ServiceManagement
 
 final class StatusBarController: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: 34)
-    private let monitor = NetworkMonitor()
+    private let monitor = NetworkTrafficMonitor()
     private let uploaded = NSMenuItem()
     private let downloaded = NSMenuItem()
     private let loginItem = NSMenuItem(title: "开机自启", action: #selector(toggleLogin), keyEquivalent: "")
@@ -45,8 +45,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     private func render() {
-        let up = SpeedFormatter.tiny(monitor.speed?.tx)
-        let down = SpeedFormatter.tiny(monitor.speed?.rx)
+        let up = TrafficFormatter.formatSpeed(monitor.speed?.tx)
+        let down = TrafficFormatter.formatSpeed(monitor.speed?.rx)
         guard previous?.up != up || previous?.down != down else { return }
         previous = (up, down)
         item.button?.image = SpeedRenderer.icon(up: up, down: down)
@@ -54,8 +54,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     private func updateMenu() {
-        let tx = "本次上传  " + SpeedFormatter.formatBytes(monitor.total.tx)
-        let rx = "本次下载  " + SpeedFormatter.formatBytes(monitor.total.rx)
+        let tx = "本次上传  " + TrafficFormatter.formatBytes(monitor.total.tx)
+        let rx = "本次下载  " + TrafficFormatter.formatBytes(monitor.total.rx)
         if uploaded.title != tx { uploaded.title = tx }
         if downloaded.title != rx { downloaded.title = rx }
     }

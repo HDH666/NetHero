@@ -9,18 +9,18 @@
 /* Begin PBXBuildFile section */
 		D4E5F6A7B8C9D0E1F2A3B4C5 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = E5F6A7B8C9D0E1F2A3B4C5D6 /* AppIcon.icns */; };
 		4BF76B538909E7526C3A6C26 /* SpeedRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7E1DAF5EED8688C37841993 /* SpeedRenderer.swift */; };
-		67D974415762713A4A957850 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BDFEE9D6FDFFD86C73B7927 /* NetworkMonitor.swift */; };
+		67D974415762713A4A957850 /* NetworkTrafficMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BDFEE9D6FDFFD86C73B7927 /* NetworkTrafficMonitor.swift */; };
 		8005AD0E67783D786E5A2A58 /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7F0DB1A66348C272FD72C1 /* StatusBarController.swift */; };
-		E4E9E236192EE3AF80D6397F /* SpeedFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 993D4AE5327F492C7AFA457C /* SpeedFormatter.swift */; };
+		E4E9E236192EE3AF80D6397F /* TrafficFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 993D4AE5327F492C7AFA457C /* TrafficFormatter.swift */; };
 		F07470D6C44BDCDE1FC2B68F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6314B3734F0B238E506B7A0 /* AppDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		B83C4A19DE81A68C468AB192 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		E5F6A7B8C9D0E1F2A3B4C5D6 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
-		6BDFEE9D6FDFFD86C73B7927 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
+		6BDFEE9D6FDFFD86C73B7927 /* NetworkTrafficMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkTrafficMonitor.swift; sourceTree = "<group>"; };
 		73EA07BD6B7841BA082B280F /* NetworkSpeedBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NetworkSpeedBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		993D4AE5327F492C7AFA457C /* SpeedFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedFormatter.swift; sourceTree = "<group>"; };
+		993D4AE5327F492C7AFA457C /* TrafficFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficFormatter.swift; sourceTree = "<group>"; };
 		A6314B3734F0B238E506B7A0 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		E7E1DAF5EED8688C37841993 /* SpeedRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedRenderer.swift; sourceTree = "<group>"; };
 		ED7F0DB1A66348C272FD72C1 /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
@@ -39,8 +39,8 @@
 			isa = PBXGroup;
 			children = (
 				A6314B3734F0B238E506B7A0 /* AppDelegate.swift */,
-				6BDFEE9D6FDFFD86C73B7927 /* NetworkMonitor.swift */,
-				993D4AE5327F492C7AFA457C /* SpeedFormatter.swift */,
+				6BDFEE9D6FDFFD86C73B7927 /* NetworkTrafficMonitor.swift */,
+				993D4AE5327F492C7AFA457C /* TrafficFormatter.swift */,
 				E7E1DAF5EED8688C37841993 /* SpeedRenderer.swift */,
 				ED7F0DB1A66348C272FD72C1 /* StatusBarController.swift */,
 				B2C3D4E5F6A7B8C9D0E1F2A3 /* Resources */,
@@ -137,8 +137,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F07470D6C44BDCDE1FC2B68F /* AppDelegate.swift in Sources */,
-				67D974415762713A4A957850 /* NetworkMonitor.swift in Sources */,
-				E4E9E236192EE3AF80D6397F /* SpeedFormatter.swift in Sources */,
+				67D974415762713A4A957850 /* NetworkTrafficMonitor.swift in Sources */,
+				E4E9E236192EE3AF80D6397F /* TrafficFormatter.swift in Sources */,
 				4BF76B538909E7526C3A6C26 /* SpeedRenderer.swift in Sources */,
 				8005AD0E67783D786E5A2A58 /* StatusBarController.swift in Sources */,
 			);

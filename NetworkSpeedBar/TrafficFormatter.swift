@@ -6,7 +6,7 @@ struct RateText: Equatable {
     var label: String { number + unit }
 }
 
-enum SpeedFormatter {
+enum TrafficFormatter {
     static func formatBytes(_ bytes: UInt64) -> String {
         switch bytes {
         case 0..<1_024:
@@ -21,7 +21,7 @@ enum SpeedFormatter {
     }
 
     // Use four characters at most, with one decimal below ten units.
-    static func tiny(_ bytes: UInt64?) -> RateText {
+    static func formatSpeed(_ bytes: UInt64?) -> RateText {
         guard let bytes else { return RateText(number: "–", unit: "") }
         var value = Double(bytes)
         var suffix = "B"
