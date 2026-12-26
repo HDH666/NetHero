@@ -1,6 +1,6 @@
 # NetworkSpeedBar · Compact
 
-[Download v1.2.0](https://github.com/HDH666/NetworkSpeedBar/releases/tag/v1.2.0) for Apple silicon Macs running macOS 13 or later (arm64 only). The app is ad hoc signed and has no Apple notarization. macOS may block it on first launch.
+[Download v1.2.0](https://github.com/HDH666/NetHero/releases/tag/v1.2.0) for Apple silicon Macs running macOS 13 or later (arm64 only). The app is ad hoc signed and has no Apple notarization. macOS may block it on first launch.
 
 [简体中文](README.zh.md)
 
@@ -24,10 +24,10 @@ Each interface has its own baseline. A failed read preserves the last good sampl
 On an Apple silicon Mac running macOS 13 or later, install recent Xcode Command Line Tools and run the following commands.
 
 ```sh
-git clone https://github.com/HDH666/NetworkSpeedBar.git
+git clone https://github.com/HDH666/NetHero.git
 cd NetworkSpeedBar
 ./scripts/test.sh
-open .build/NetworkSpeedBar.app
+open .build/NetHero.app
 ```
 
 `./scripts/test.sh` checks project syntax, calls `./scripts/build.sh` to build and verify the local ad hoc signature, then tests sampling, formatting, rendering, menus and launch at login. A fake login service leaves system settings untouched. The script also checks stale resource removal and failed build recovery in a temporary directory. Run `./scripts/build.sh` alone to skip tests. You can also run the same Swift tests in Xcode with ⌘U. Both builds share version, bundle ID and deployment settings in `App.xcconfig`.

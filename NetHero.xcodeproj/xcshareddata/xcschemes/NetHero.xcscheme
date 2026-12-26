@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "E04DD36AAD55CB438A1FCCA4"
-               BuildableName = "NetworkSpeedBar.app"
-               BlueprintName = "NetworkSpeedBar"
-               ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
+               BuildableName = "NetHero.app"
+               BlueprintName = "NetHero"
+               ReferencedContainer = "container:NetHero.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -30,9 +30,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "ECB8F8FF658B4EE7A9EA2831"
-               BuildableName = "NetworkSpeedBarTests.xctest"
-               BlueprintName = "NetworkSpeedBarTests"
-               ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
+               BuildableName = "NetHeroTests.xctest"
+               BlueprintName = "NetHeroTests"
+               ReferencedContainer = "container:NetHero.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -47,9 +47,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E04DD36AAD55CB438A1FCCA4"
-            BuildableName = "NetworkSpeedBar.app"
-            BlueprintName = "NetworkSpeedBar"
-            ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
+            BuildableName = "NetHero.app"
+            BlueprintName = "NetHero"
+            ReferencedContainer = "container:NetHero.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -57,9 +57,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "ECB8F8FF658B4EE7A9EA2831"
-               BuildableName = "NetworkSpeedBarTests.xctest"
-               BlueprintName = "NetworkSpeedBarTests"
-               ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
+               BuildableName = "NetHeroTests.xctest"
+               BlueprintName = "NetHeroTests"
+               ReferencedContainer = "container:NetHero.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -81,9 +81,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E04DD36AAD55CB438A1FCCA4"
-            BuildableName = "NetworkSpeedBar.app"
-            BlueprintName = "NetworkSpeedBar"
-            ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
+            BuildableName = "NetHero.app"
+            BlueprintName = "NetHero"
+            ReferencedContainer = "container:NetHero.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -100,9 +100,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E04DD36AAD55CB438A1FCCA4"
-            BuildableName = "NetworkSpeedBar.app"
-            BlueprintName = "NetworkSpeedBar"
-            ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
+            BuildableName = "NetHero.app"
+            BlueprintName = "NetHero"
+            ReferencedContainer = "container:NetHero.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
