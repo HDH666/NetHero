@@ -17,7 +17,7 @@ struct PreferencesView: View {
             }
 
             HStack {
-                Text("显示单位")
+                Text("菜单单位")
                     .frame(width: 72, alignment: .leading)
                 Picker("", selection: $settings.displayUnit) {
                     ForEach(DisplayUnitPreference.allCases) { option in
@@ -27,7 +27,9 @@ struct PreferencesView: View {
                 .labelsHidden()
             }
 
-            Text("当前版本默认统计全部活动网络接口。")
+            Toggle("显示方向箭头（加宽）", isOn: $settings.arrows)
+
+            Text("上排上传，下排下载。菜单栏自动简写单位，点击可查看详细速率。统计 Wi-Fi 和有线网卡。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

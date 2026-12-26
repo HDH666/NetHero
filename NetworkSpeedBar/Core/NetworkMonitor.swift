@@ -1,123 +1,71 @@
-import CoreWLAN
 import Darwin
 import Foundation
 
-struct NetworkTotals {
-    let rxBytes: UInt64
-    let txBytes: UInt64
-    let activeInterfaces: [String]
-}
-
-struct NetworkSpeed {
-    let rxBytesPerSecond: UInt64
-    let txBytesPerSecond: UInt64
-    let activeInterfaces: [String]
-    let totalRxBytes: UInt64
-    let totalTxBytes: UInt64
-}
-
 final class NetworkMonitor {
-    private var lastSnapshot: SpeedSnapshot?
-    private var accumulatedRxBytes: UInt64 = 0
-    private var accumulatedTxBytes: UInt64 = 0
+    private var last: SpeedSnapshot?
+    private var buffer = Data(count: 16_384)
+    private(set) var total = LinkBytes()
+    private(set) var speed = LinkBytes()
 
-    func sample() -> NetworkSpeed {
-        let totals = readNetworkTotals()
-        let now = Date()
-        let currentSnapshot = SpeedSnapshot(
-            rxBytes: totals.rxBytes,
-            txBytes: totals.txBytes,
-            timestamp: now
-        )
-
-        defer { lastSnapshot = currentSnapshot }
-
-        guard let lastSnapshot else {
-            return NetworkSpeed(
-                rxBytesPerSecond: 0,
-                txBytesPerSecond: 0,
-                activeInterfaces: totals.activeInterfaces,
-                totalRxBytes: accumulatedRxBytes,
-                totalTxBytes: accumulatedTxBytes
-            )
-        }
-
-        let interval = max(now.timeIntervalSince(lastSnapshot.timestamp), 0.001)
-        let rxDelta = totals.rxBytes >= lastSnapshot.rxBytes ? totals.rxBytes - lastSnapshot.rxBytes : 0
-        let txDelta = totals.txBytes >= lastSnapshot.txBytes ? totals.txBytes - lastSnapshot.txBytes : 0
-
-        accumulatedRxBytes &+= rxDelta
-        accumulatedTxBytes &+= txDelta
-
-        return NetworkSpeed(
-            rxBytesPerSecond: UInt64(Double(rxDelta) / interval),
-            txBytesPerSecond: UInt64(Double(txDelta) / interval),
-            activeInterfaces: totals.activeInterfaces,
-            totalRxBytes: accumulatedRxBytes,
-            totalTxBytes: accumulatedTxBytes
-        )
+    func sample() {
+        guard let links = readLinks() else { return }
+        let now = SpeedSnapshot(links: links, time: ProcessInfo.processInfo.systemUptime)
+        defer { last = now }
+        speed = LinkBytes()
+        guard let last else { return }
+        let dt = now.time - last.time
+        let delta = now.delta(from: last)
+        total.rx += delta.rx
+        total.tx += delta.tx
+        guard dt > 0.001, dt < 5 else { return }
+        speed.rx = UInt64(Double(delta.rx) / dt)
+        speed.tx = UInt64(Double(delta.tx) / dt)
     }
 
     func resetStatistics() {
-        let totals = readNetworkTotals()
-        lastSnapshot = SpeedSnapshot(
-            rxBytes: totals.rxBytes,
-            txBytes: totals.txBytes,
-            timestamp: Date()
-        )
-        accumulatedRxBytes = 0
-        accumulatedTxBytes = 0
+        last = nil
+        total = LinkBytes()
+        speed = LinkBytes()
+        sample()
     }
 
-    private func readNetworkTotals() -> NetworkTotals {
-        var totalRx: UInt64 = 0
-        var totalTx: UInt64 = 0
-        var interfaces = Set<String>()
-
-        var ifaddrPointer: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&ifaddrPointer) == 0, let firstAddress = ifaddrPointer else {
-            return NetworkTotals(rxBytes: 0, txBytes: 0, activeInterfaces: [])
+    // Read native 64-bit counters. Avoid counting tunneled bytes again on utun.
+    private func readLinks() -> [UInt16: LinkBytes]? {
+        var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, 0, NET_RT_IFLIST2, 0]
+        for _ in 0..<2 {
+            var size = buffer.count
+            let result = buffer.withUnsafeMutableBytes { raw in
+                sysctl(&mib, 6, raw.baseAddress, &size, nil, 0)
+            }
+            if result == 0 {
+                return buffer.withUnsafeBytes { raw in
+                    Self.parse(UnsafeRawBufferPointer(rebasing: raw.prefix(size)))
+                }
+            }
+            guard errno == ENOMEM, buffer.count < 1_048_576 else { break }
+            buffer.count *= 2
         }
-        defer { freeifaddrs(ifaddrPointer) }
+        return nil
+    }
 
-        var cursor: UnsafeMutablePointer<ifaddrs>? = firstAddress
-        while let interface = cursor {
-            let ifa = interface.pointee
-            guard let address = ifa.ifa_addr else {
-                cursor = ifa.ifa_next
-                continue
-            }
-
-            let interfaceName = String(cString: ifa.ifa_name)
-            let flags = Int32(ifa.ifa_flags)
-
-            let isLinkLayer = address.pointee.sa_family == UInt8(AF_LINK)
-            let isLoopback = (flags & IFF_LOOPBACK) != 0 || interfaceName.hasPrefix("lo")
-            let isUp = (flags & IFF_UP) != 0
-            let isRunning = (flags & IFF_RUNNING) != 0
-
-            guard isLinkLayer, !isLoopback, isUp, isRunning else {
-                cursor = ifa.ifa_next
-                continue
-            }
-
-            guard let rawData = ifa.ifa_data else {
-                cursor = ifa.ifa_next
-                continue
-            }
-
-            let data = rawData.assumingMemoryBound(to: if_data.self).pointee
-            totalRx &+= UInt64(data.ifi_ibytes)
-            totalTx &+= UInt64(data.ifi_obytes)
-            interfaces.insert(interfaceName)
-
-            cursor = ifa.ifa_next
+    static func parse(_ bytes: UnsafeRawBufferPointer) -> [UInt16: LinkBytes]? {
+        var links = [UInt16: LinkBytes]()
+        var offset = 0
+        let header = MemoryLayout<if_msghdr2>.size
+        let name = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_data)!
+        while offset < bytes.count {
+            guard bytes.count - offset >= 4 else { return nil }
+            let length = Int(bytes.loadUnaligned(fromByteOffset: offset, as: UInt16.self))
+            guard length >= 4, length <= bytes.count - offset else { return nil }
+            defer { offset += length }
+            guard bytes[offset + 3] == RTM_IFINFO2, length >= header + name + 3 else { continue }
+            let msg = bytes.loadUnaligned(fromByteOffset: offset, as: if_msghdr2.self)
+            let flags = IFF_UP | IFF_RUNNING
+            let start = offset + header + name
+            guard msg.ifm_flags & flags == flags, bytes[start] == 101, bytes[start+1] == 110,
+                  (48...57).contains(bytes[start+2]) else { continue } // en0, en1, ...
+            links[msg.ifm_index] = LinkBytes(rx: msg.ifm_data.ifi_ibytes, tx: msg.ifm_data.ifi_obytes)
         }
-
-        return NetworkTotals(
-            rxBytes: totalRx,
-            txBytes: totalTx,
-            activeInterfaces: interfaces.sorted()
-        )
+        return links
     }
 }
