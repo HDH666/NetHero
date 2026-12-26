@@ -26,7 +26,7 @@ jobs:
         run: |
           version=$(awk '$1 == "MARKETING_VERSION" {print $3}' App.xcconfig)
           [[ "$TAG" == "v$version" ]]
-          base="NetworkSpeedBar-$version-arm64"
+          base="NetHero-$version-arm64"
           echo "base=$base" >> "$GITHUB_OUTPUT"
           names=$(gh release view "$TAG" --json assets --jq '.assets[].name')
           if grep -Fxq "$base.dmg" <<< "$names"; then

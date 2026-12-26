@@ -24,12 +24,12 @@
 		B83C4A19DE81A68C468AB192 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		E5F6A7B8C9D0E1F2A3B4C5D6 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		6BDFEE9D6FDFFD86C73B7927 /* NetworkTrafficMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkTrafficMonitor.swift; sourceTree = "<group>"; };
-		73EA07BD6B7841BA082B280F /* NetworkSpeedBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NetworkSpeedBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		73EA07BD6B7841BA082B280F /* NetHero.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NetHero.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		993D4AE5327F492C7AFA457C /* TrafficFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficFormatter.swift; sourceTree = "<group>"; };
 		A6314B3734F0B238E506B7A0 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		E7E1DAF5EED8688C37841993 /* SpeedRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedRenderer.swift; sourceTree = "<group>"; };
 		ED7F0DB1A66348C272FD72C1 /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
-		2CC184BE3FA748B580CB84FA /* NetworkSpeedBarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NetworkSpeedBarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2CC184BE3FA748B580CB84FA /* NetHeroTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NetHeroTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F8B18A805BEA46A9968E7E72 /* Regression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Regression.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -37,13 +37,13 @@
 		0779F4EE577DF6E18809A2EA /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				2CC184BE3FA748B580CB84FA /* NetworkSpeedBarTests.xctest */,
-				73EA07BD6B7841BA082B280F /* NetworkSpeedBar.app */,
+				2CC184BE3FA748B580CB84FA /* NetHeroTests.xctest */,
+				73EA07BD6B7841BA082B280F /* NetHero.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		7860D98DFA66175E673C4CC1 /* NetworkSpeedBar */ = {
+		7860D98DFA66175E673C4CC1 /* NetHero */ = {
 			isa = PBXGroup;
 			children = (
 				A6314B3734F0B238E506B7A0 /* AppDelegate.swift */,
@@ -53,7 +53,7 @@
 				ED7F0DB1A66348C272FD72C1 /* StatusBarController.swift */,
 				B2C3D4E5F6A7B8C9D0E1F2A3 /* Resources */,
 			);
-			path = NetworkSpeedBar;
+			path = NetHero;
 			sourceTree = "<group>";
 		};
 		B2C3D4E5F6A7B8C9D0E1F2A3 /* Resources */ = {
@@ -68,7 +68,7 @@
 			isa = PBXGroup;
 			children = (
 				B83C4A19DE81A68C468AB192 /* App.xcconfig */,
-				7860D98DFA66175E673C4CC1 /* NetworkSpeedBar */,
+				7860D98DFA66175E673C4CC1 /* NetHero */,
 				153BF474F48E4B9DBDF27194 /* Tests */,
 				0779F4EE577DF6E18809A2EA /* Products */,
 			);
@@ -86,9 +86,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		E04DD36AAD55CB438A1FCCA4 /* NetworkSpeedBar */ = {
+		E04DD36AAD55CB438A1FCCA4 /* NetHero */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 25F01D1D8720537FD7F56D40 /* Build configuration list for PBXNativeTarget "NetworkSpeedBar" */;
+			buildConfigurationList = 25F01D1D8720537FD7F56D40 /* Build configuration list for PBXNativeTarget "NetHero" */;
 			buildPhases = (
 				49376E22660ED82634F86E47 /* Sources */,
 				C3D4E5F6A7B8C9D0E1F2A3B4 /* Resources */,
@@ -97,14 +97,14 @@
 			);
 			dependencies = (
 			);
-			name = NetworkSpeedBar;
+			name = NetHero;
 			packageProductDependencies = (
 			);
-			productName = NetworkSpeedBar;
-			productReference = 73EA07BD6B7841BA082B280F /* NetworkSpeedBar.app */;
+			productName = NetHero;
+			productReference = 73EA07BD6B7841BA082B280F /* NetHero.app */;
 			productType = "com.apple.product-type.application";
 		};
-		ECB8F8FF658B4EE7A9EA2831 /* NetworkSpeedBarTests */ = {
+		ECB8F8FF658B4EE7A9EA2831 /* NetHeroTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D2755D427FB842678A18EB99;
 			buildPhases = (
@@ -112,9 +112,9 @@
 			);
 			buildRules = ();
 			dependencies = ();
-			name = NetworkSpeedBarTests;
-			productName = NetworkSpeedBarTests;
-			productReference = 2CC184BE3FA748B580CB84FA /* NetworkSpeedBarTests.xctest */;
+			name = NetHeroTests;
+			productName = NetHeroTests;
+			productReference = 2CC184BE3FA748B580CB84FA /* NetHeroTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -131,7 +131,7 @@
 					};
 				};
 			};
-			buildConfigurationList = CA15C989792F2A37B7A26922 /* Build configuration list for PBXProject "NetworkSpeedBar" */;
+			buildConfigurationList = CA15C989792F2A37B7A26922 /* Build configuration list for PBXProject "NetHero" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -145,8 +145,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				ECB8F8FF658B4EE7A9EA2831 /* NetworkSpeedBarTests */,
-				E04DD36AAD55CB438A1FCCA4 /* NetworkSpeedBar */,
+				ECB8F8FF658B4EE7A9EA2831 /* NetHeroTests */,
+				E04DD36AAD55CB438A1FCCA4 /* NetHero */,
 			);
 		};
 /* End PBXProject section */
@@ -195,12 +195,12 @@
 			baseConfigurationReference = B83C4A19DE81A68C468AB192 /* App.xcconfig */;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
-				INFOPLIST_FILE = NetworkSpeedBar/Resources/Info.plist;
+				INFOPLIST_FILE = NetHero/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_MODULE_NAME = NetworkSpeedBar;
+				PRODUCT_MODULE_NAME = NetHero;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 			};
 			name = Release;
@@ -210,12 +210,12 @@
 			baseConfigurationReference = B83C4A19DE81A68C468AB192 /* App.xcconfig */;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
-				INFOPLIST_FILE = NetworkSpeedBar/Resources/Info.plist;
+				INFOPLIST_FILE = NetHero/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_MODULE_NAME = NetworkSpeedBar;
+				PRODUCT_MODULE_NAME = NetHero;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 			};
 			name = Debug;
@@ -276,7 +276,7 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_NAME = NetworkSpeedBar;
+				PRODUCT_NAME = NetHero;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -332,7 +332,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = NetworkSpeedBar;
+				PRODUCT_NAME = NetHero;
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -364,7 +364,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		25F01D1D8720537FD7F56D40 /* Build configuration list for PBXNativeTarget "NetworkSpeedBar" */ = {
+		25F01D1D8720537FD7F56D40 /* Build configuration list for PBXNativeTarget "NetHero" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				71106934AD93C9D7398C5F4F /* Debug */,
@@ -373,7 +373,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		CA15C989792F2A37B7A26922 /* Build configuration list for PBXProject "NetworkSpeedBar" */ = {
+		CA15C989792F2A37B7A26922 /* Build configuration list for PBXProject "NetHero" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				ADAF027E1E450B90F809CEF1 /* Debug */,
@@ -382,7 +382,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		D2755D427FB842678A18EB99 /* NetworkSpeedBarTests */ = {
+		D2755D427FB842678A18EB99 /* NetHeroTests */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				2CA1FD0D60A24CCF921492E6 /* Debug */,

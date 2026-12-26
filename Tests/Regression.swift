@@ -239,7 +239,7 @@ func checkMenu() {
 }
 
 #if !COMMAND_LINE_TESTS
-final class NetworkSpeedBarTests: XCTestCase {
+final class NetHeroTests: XCTestCase {
     func testSampling() { checkSampling() }
     @MainActor func testRendering() async { checkRendering() }
     @MainActor func testMenu() async { checkMenu() }

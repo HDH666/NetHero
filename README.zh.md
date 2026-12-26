@@ -1,6 +1,6 @@
 # NetworkSpeedBar · 紧凑版
 
-[下载 v1.2.0](https://github.com/HDH666/NetworkSpeedBar/releases/tag/v1.2.0)，仅支持运行 macOS 13 或更高版本的 Apple 芯片 Mac（arm64）。应用使用临时签名，未经 Apple 公证，首次启动时可能被系统拦截。
+[下载 v1.2.0](https://github.com/HDH666/NetHero/releases/tag/v1.2.0)，仅支持运行 macOS 13 或更高版本的 Apple 芯片 Mac（arm64）。应用使用临时签名，未经 Apple 公证，首次启动时可能被系统拦截。
 
 [English](README.md)
 
@@ -24,10 +24,10 @@
 在运行 macOS 13 或更高版本的 Apple 芯片 Mac 上安装新版 Xcode 命令行工具，然后执行以下命令。
 
 ```sh
-git clone https://github.com/HDH666/NetworkSpeedBar.git
+git clone https://github.com/HDH666/NetHero.git
 cd NetworkSpeedBar
 ./scripts/test.sh
-open .build/NetworkSpeedBar.app
+open .build/NetHero.app
 ```
 
 `./scripts/test.sh` 检查工程文件语法、调用 `./scripts/build.sh` 构建并验证本机临时签名，再测试采样、格式化、绘制、菜单和自启逻辑。自启测试使用模拟服务，不会修改登录项。脚本还在临时目录验证旧资源清理和构建失败时保留原应用的行为。仅构建时运行 `./scripts/build.sh`。也可以用 Xcode 打开工程，按 ⌘U 运行同一组 Swift 测试。两种构建方式共用 `App.xcconfig` 中的版本、标识符和部署设置。
