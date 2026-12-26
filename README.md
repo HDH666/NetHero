@@ -1,5 +1,7 @@
 # NetworkSpeedBar · Compact
 
+[Download v1.2.0](https://github.com/HDH666/NetworkSpeedBar/releases/tag/v1.2.0) for Apple silicon and Intel Macs running macOS 13 or later. The ZIP contains an ad hoc signed app without Apple notarization. macOS may block it on first launch. Run `./build.sh --universal` to build both architectures locally.
+
 [简体中文](README.zh.md)
 
 A native AppKit menu bar app based on [eiis/NetworkSpeedBar v1.1.0](https://github.com/eiis/NetworkSpeedBar/tree/v1.1.0). The 34 pt item uses the macOS system font with monospaced digits. ↑ Upload appears above ↓ download. Arrows and units stay in fixed columns.
@@ -8,6 +10,8 @@ A native AppKit menu bar app based on [eiis/NetworkSpeedBar v1.1.0](https://gith
 - Click to view session upload and download totals, reset both counters or quit. Totals live in memory and clear on exit.
 - Click 开机自启 to launch the app at login. A checkmark indicates that it is enabled. If approval is required, the app opens Login Items in System Settings.
 - Rates show `–` at launch, after a reset or failed read, when no interfaces have comparable counters, or when successful samples are at least five seconds apart (including sleep). A valid interval with no traffic shows `0B`.
+
+Upload and download are calculated independently. A counter rollback shows `–` only for the direction with no comparable interface. Other valid counters continue contributing to the totals.
 
 ## What counts
 

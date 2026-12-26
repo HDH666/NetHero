@@ -23,8 +23,21 @@ plutil -replace CFBundleVersion -string "$build" "$plist"
 plutil -replace CFBundleShortVersionString -string "$version" "$plist"
 plutil -replace LSMinimumSystemVersion -string "$target" "$plist"
 cp NetworkSpeedBar/Resources/AppIcon.icns "$app/Contents/Resources/"
-swiftc -swift-version "$swift" -O -whole-module-optimization \
-    -target "$(uname -m)-apple-macosx$target" NetworkSpeedBar/*.swift -o "$app/Contents/MacOS/NetworkSpeedBar"
+cp LICENSE "$app/Contents/Resources/"
+binary="$app/Contents/MacOS/NetworkSpeedBar"
+compile() {
+    swiftc -swift-version "$swift" -O -whole-module-optimization \
+        -target "$1-apple-macosx$target" NetworkSpeedBar/*.swift -o "$2"
+}
+case "${1:-}" in
+    "") compile "$(uname -m)" "$binary" ;;
+    --universal)
+        compile arm64 "$stage/arm64"
+        compile x86_64 "$stage/x86_64"
+        lipo -create "$stage/arm64" "$stage/x86_64" -output "$binary"
+        ;;
+    *) echo "Usage: ./build.sh [--universal]" >&2; exit 2 ;;
+esac
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 
