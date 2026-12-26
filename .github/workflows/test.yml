@@ -19,6 +19,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Build, verify signing and run regression tests
-        run: ./test.sh
+        run: ./scripts/test.sh
       - name: Test shared Xcode scheme
         run: xcodebuild test -project NetworkSpeedBar.xcodeproj -scheme NetworkSpeedBar -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY="-"

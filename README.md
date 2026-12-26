@@ -26,11 +26,11 @@ On an Apple silicon Mac running macOS 13 or later, install recent Xcode Command 
 ```sh
 git clone https://github.com/HDH666/NetworkSpeedBar.git
 cd NetworkSpeedBar
-./test.sh
+./scripts/test.sh
 open .build/NetworkSpeedBar.app
 ```
 
-`./test.sh` checks project syntax, calls `./build.sh` to build and verify the local ad hoc signature, then tests sampling, formatting, rendering, menus and launch at login. A fake login service leaves system settings untouched. The script also checks stale resource removal and failed build recovery in a temporary directory. Run `./build.sh` alone to skip tests. You can also run the same Swift tests in Xcode with ⌘U. Both builds share version, bundle ID and deployment settings in `App.xcconfig`.
+`./scripts/test.sh` checks project syntax, calls `./scripts/build.sh` to build and verify the local ad hoc signature, then tests sampling, formatting, rendering, menus and launch at login. A fake login service leaves system settings untouched. The script also checks stale resource removal and failed build recovery in a temporary directory. Run `./scripts/build.sh` alone to skip tests. You can also run the same Swift tests in Xcode with ⌘U. Both builds share version, bundle ID and deployment settings in `App.xcconfig`.
 
 This fork has its own bundle ID. The upstream Homebrew cask and DMG install the original app.
 
@@ -38,6 +38,6 @@ This fork has its own bundle ID. The upstream Homebrew cask and DMG install the 
 
 ## Create a DMG
 
-On an Apple silicon Mac with Python 3.13 and Xcode Command Line Tools, run `./package-dmg.sh` or reuse a signed app with `./package-dmg.sh path/to/release.zip`. The script isolates Python dependencies under `.build/` and writes the DMG and SHA-256 checksum to `.build/release/`. Open the image and drag the app to Applications.
+On an Apple silicon Mac with Python 3.13 and Xcode Command Line Tools, run `./scripts/package-dmg.sh` or reuse a signed app with `./scripts/package-dmg.sh path/to/release.zip`. The script isolates Python dependencies under `.build/` and writes the DMG and SHA-256 checksum to `.build/release/`. Open the image and drag the app to Applications.
 
 Publishing a GitHub Release with a `vMAJOR.MINOR.PATCH` tag matching `App.xcconfig` triggers DMG packaging. The workflow uses the release’s arm64 ZIP when available, otherwise builds the tag, and skips an existing DMG.

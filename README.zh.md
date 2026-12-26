@@ -26,11 +26,11 @@
 ```sh
 git clone https://github.com/HDH666/NetworkSpeedBar.git
 cd NetworkSpeedBar
-./test.sh
+./scripts/test.sh
 open .build/NetworkSpeedBar.app
 ```
 
-`./test.sh` 检查工程文件语法、调用 `./build.sh` 构建并验证本机临时签名，再测试采样、格式化、绘制、菜单和自启逻辑。自启测试使用模拟服务，不会修改登录项。脚本还在临时目录验证旧资源清理和构建失败时保留原应用的行为。仅构建时运行 `./build.sh`。也可以用 Xcode 打开工程，按 ⌘U 运行同一组 Swift 测试。两种构建方式共用 `App.xcconfig` 中的版本、标识符和部署设置。
+`./scripts/test.sh` 检查工程文件语法、调用 `./scripts/build.sh` 构建并验证本机临时签名，再测试采样、格式化、绘制、菜单和自启逻辑。自启测试使用模拟服务，不会修改登录项。脚本还在临时目录验证旧资源清理和构建失败时保留原应用的行为。仅构建时运行 `./scripts/build.sh`。也可以用 Xcode 打开工程，按 ⌘U 运行同一组 Swift 测试。两种构建方式共用 `App.xcconfig` 中的版本、标识符和部署设置。
 
 本分支使用独立的应用标识符。上游的 Homebrew cask 和 DMG 安装的是原版。
 
@@ -38,6 +38,6 @@ open .build/NetworkSpeedBar.app
 
 ## 制作 DMG
 
-在装有 Python 3.13 和 Xcode 命令行工具的 Apple 芯片 Mac 上运行 `./package-dmg.sh`，或运行 `./package-dmg.sh 路径/安装包.zip` 复用已签名的应用。脚本在 `.build/` 中创建独立的 Python 环境，将 DMG 和 SHA-256 校验文件写入 `.build/release/`。打开镜像后，将应用拖入「应用程序」文件夹。
+在装有 Python 3.13 和 Xcode 命令行工具的 Apple 芯片 Mac 上运行 `./scripts/package-dmg.sh`，或运行 `./scripts/package-dmg.sh 路径/安装包.zip` 复用已签名的应用。脚本在 `.build/` 中创建独立的 Python 环境，将 DMG 和 SHA-256 校验文件写入 `.build/release/`。打开镜像后，将应用拖入「应用程序」文件夹。
 
 发布与 `App.xcconfig` 版本对应的 GitHub Release（标签格式为 `v主版本.次版本.修订号`）时，GitHub Actions 自动补充 DMG。工作流优先使用该版本的 arm64 ZIP，缺少 ZIP 时从标签构建，已有 DMG 时跳过。

@@ -40,9 +40,9 @@ jobs:
           BASE: ${{ steps.assets.outputs.base }}
         run: |
           if [[ -f "$BASE.zip" ]]; then
-            ./package-dmg.sh "$BASE.zip"
+            ./scripts/package-dmg.sh "$BASE.zip"
           else
-            ./package-dmg.sh
+            ./scripts/package-dmg.sh
           fi
           cd .build/release
           shasum -a 256 -c "$BASE.dmg.sha256"

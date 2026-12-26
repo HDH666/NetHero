@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$0")"
-if [[ $# -ne 0 ]]; then echo "Usage: ./build.sh" >&2; exit 2; fi
+cd "$(dirname "$0")/.."
+if [[ $# -ne 0 ]]; then echo "Usage: ./scripts/build.sh" >&2; exit 2; fi
 mkdir -p .build
 stage=$(mktemp -d .build/stage.XXXXXXXX)
 trap 'rm -rf "$stage"' EXIT
