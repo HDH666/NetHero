@@ -2,24 +2,31 @@
 
 [简体中文](README.zh.md)
 
-A compact macOS menu bar network monitor based on [eiis/NetworkSpeedBar v1.1.0](https://github.com/eiis/NetworkSpeedBar/tree/v1.1.0). The 34-point status item uses the macOS system font and always shows ↑ upload above ↓ download.
+A native AppKit menu bar app based on [eiis/NetworkSpeedBar v1.1.0](https://github.com/eiis/NetworkSpeedBar/tree/v1.1.0). The 34 pt item uses the macOS system font with monospaced digits. ↑ Upload appears above ↓ download. Arrows and units stay in fixed columns.
 
-The AppKit app samples every two seconds. Click the rates to see session totals, reset the counters or quit. Session totals scale automatically. The compact title always uses abbreviated automatic units, with 1024 bytes per K.
+- Rates refresh every two seconds and show average bytes per second over the actual sample interval. Units scale automatically, with 1024 bytes per K.
+- Click to view session upload and download totals, reset both counters or quit. Totals live in memory and clear on exit.
+- Rates show `–` at launch, after a reset or failed read, or when successful samples are at least five seconds apart. A valid interval with no traffic shows `0B`.
 
-The app samples 64-bit counters on active en-numbered interfaces, including Wi-Fi and Ethernet. It includes local traffic and skips separate tunnel counts. It does not measure your line capacity. Each interface establishes its own baseline. Disconnected interfaces and counter resets do not subtract traffic from other interfaces.
+## What counts
 
-## Build on a Mac
+The app reads 64-bit byte counters on active, running interfaces named `en` followed by digits, including Wi-Fi and Ethernet. Totals include local traffic and the underlying VPN transport. The app skips separate `utun` counters. It neither inspects packet contents nor sends statistics anywhere.
 
-Use macOS 13 or later with current Xcode Command Line Tools, or open the included Xcode project. The command-line build uses a local ad hoc signature.
+Each interface has its own baseline. A failed read preserves the last good sample so the next successful read can recover bytes on continuing interfaces with intact counters. New interfaces start at their first reading. A disappearing interface or a counter rollback can leave the last interval uncounted.
+
+## Build and test
+
+On macOS 13 or later, install recent Xcode Command Line Tools and run the following commands.
 
 ```sh
 git clone https://github.com/HDH666/NetworkSpeedBar.git
 cd NetworkSpeedBar
 ./test.sh
-./build.sh
 open .build/NetworkSpeedBar.app
 ```
 
-This fork has its own bundle ID. The upstream Homebrew cask and DMG install the upstream version. The original design notes and task list are preserved for historical context.
+`./test.sh` checks project syntax, calls `./build.sh` to build and verify the local ad hoc signature, then tests sampling, formatting and rendering. Run `./build.sh` alone to skip tests. You can also open the project in Xcode. Both builds share version, bundle ID and deployment settings in `App.xcconfig`.
+
+This fork has its own bundle ID. The upstream Homebrew cask and DMG install the original app.
 
 [MIT license](LICENSE)

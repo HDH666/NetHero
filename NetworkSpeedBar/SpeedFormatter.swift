@@ -1,5 +1,11 @@
 import Foundation
 
+struct RateText: Equatable {
+    let number: String
+    let unit: String
+    var label: String { number + unit }
+}
+
 enum SpeedFormatter {
     static func formatBytes(_ bytes: UInt64) -> String {
         switch bytes {
@@ -13,11 +19,10 @@ enum SpeedFormatter {
             return String(format: "%.2f GB", Double(bytes) / 1_073_741_824)
         }
     }
-}
 
-extension SpeedFormatter {
     // Use four characters at most, with one decimal below ten units.
-    static func tiny(_ bytes: UInt64) -> String {
+    static func tiny(_ bytes: UInt64?) -> RateText {
+        guard let bytes else { return RateText(number: "–", unit: "") }
         var value = Double(bytes)
         var suffix = "B"
         for unit in ["K", "M", "G", "T", "P", "E"] {
@@ -27,8 +32,8 @@ extension SpeedFormatter {
         }
         if value < 9.95 && suffix != "B" {
             let tenths = Int((value * 10).rounded())
-            return "\(tenths / 10).\(tenths % 10)" + suffix
+            return RateText(number: "\(tenths / 10).\(tenths % 10)", unit: suffix)
         }
-        return "\(Int(value.rounded()))" + suffix
+        return RateText(number: String(Int(value.rounded())), unit: suffix)
     }
 }

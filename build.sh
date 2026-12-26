@@ -3,11 +3,24 @@ set -euo pipefail
 cd "$(dirname "$0")"
 app=.build/NetworkSpeedBar.app
 mkdir -p "$app/Contents/"{MacOS,Resources}
-sed -e 's/$(EXECUTABLE_NAME)/NetworkSpeedBar/g' \
-    -e 's/$(PRODUCT_BUNDLE_IDENTIFIER)/com.github.HDH666.NetworkSpeedBar/g' \
-    NetworkSpeedBar/Resources/Info.plist > "$app/Contents/Info.plist"
+# Read the same simple key/value settings used by the Xcode target.
+setting() {
+    awk -v key="$1" '$1 == key && $2 == "=" && NF == 3 {print $3; found=1} END {exit !found}' App.xcconfig
+}
+target=$(setting MACOSX_DEPLOYMENT_TARGET)
+bundle=$(setting PRODUCT_BUNDLE_IDENTIFIER)
+build=$(setting CURRENT_PROJECT_VERSION)
+version=$(setting MARKETING_VERSION)
+swift=$(setting SWIFT_VERSION)
+plist="$app/Contents/Info.plist"
+cp NetworkSpeedBar/Resources/Info.plist "$plist"
+plutil -replace CFBundleExecutable -string NetworkSpeedBar "$plist"
+plutil -replace CFBundleIdentifier -string "$bundle" "$plist"
+plutil -replace CFBundleVersion -string "$build" "$plist"
+plutil -replace CFBundleShortVersionString -string "$version" "$plist"
+plutil -replace LSMinimumSystemVersion -string "$target" "$plist"
 cp NetworkSpeedBar/Resources/AppIcon.icns "$app/Contents/Resources/"
-swiftc -O -whole-module-optimization -target "$(uname -m)-apple-macosx13.0" \
-    NetworkSpeedBar/*.swift NetworkSpeedBar/*/*.swift -o "$app/Contents/MacOS/NetworkSpeedBar"
+swiftc -swift-version "$swift" -O -whole-module-optimization \
+    -target "$(uname -m)-apple-macosx$target" NetworkSpeedBar/*.swift -o "$app/Contents/MacOS/NetworkSpeedBar"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
