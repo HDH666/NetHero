@@ -34,3 +34,21 @@ enum SpeedFormatter {
         }
     }
 }
+
+extension SpeedFormatter {
+    // Use four characters at most, with one decimal below ten units. Full precision is in the menu.
+    static func tiny(_ bytes: UInt64) -> String {
+        var value = Double(bytes)
+        var suffix = "B"
+        for unit in ["K", "M", "G", "T", "P", "E"] {
+            if value < 999.5 { break }
+            value /= 1024
+            suffix = unit
+        }
+        if value < 9.95 && suffix != "B" {
+            let tenths = Int((value * 10).rounded())
+            return "\(tenths / 10).\(tenths % 10)" + suffix
+        }
+        return "\(Int(value.rounded()))" + suffix
+    }
+}

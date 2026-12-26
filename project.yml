@@ -12,9 +12,9 @@ configs:
 
 settings:
   base:
-    PRODUCT_BUNDLE_IDENTIFIER: com.zhangdashu.NetworkSpeedBar
+    PRODUCT_BUNDLE_IDENTIFIER: com.github.HDH666.NetworkSpeedBar
     PRODUCT_NAME: NetworkSpeedBar
-    SWIFT_VERSION: "5.9"
+    SWIFT_VERSION: "5.0"
     GENERATE_INFOPLIST_FILE: NO
     INFOPLIST_FILE: NetworkSpeedBar/Resources/Info.plist
     MACOSX_DEPLOYMENT_TARGET: "13.0"

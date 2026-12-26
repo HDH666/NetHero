@@ -1,226 +1,140 @@
 import AppKit
 import Combine
+import CoreText
 
-final class StatusBarController: NSObject {
-    private let statusItem: NSStatusItem
+final class StatusBarController: NSObject, NSMenuDelegate {
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let monitor = NetworkMonitor()
     private let settings = AppSettings.shared
-    private let networkMonitor = NetworkMonitor()
-    private let uploadArrowLabel = NSTextField(labelWithString: "↑")
-    private let uploadLabel = NSTextField(labelWithString: "0 B/s")
-    private let downloadArrowLabel = NSTextField(labelWithString: "↓")
-    private let downloadLabel = NSTextField(labelWithString: "0 B/s")
-    private let speedStackView = NSStackView()
+    private let menu = NSMenu()
     private var preferencesWindowController: PreferencesWindowController?
     private var timer: Timer?
-    private var cancellables = Set<AnyCancellable>()
-    private var totalRxBytes: UInt64 = 0
-    private var totalTxBytes: UInt64 = 0
+    private var subscription: AnyCancellable?
+    private var previous = ""
+    private var layoutSubscription: AnyCancellable?
+    private var arrows = false
+    private var tracking = false
 
     override init() {
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
-        configureStatusItem()
-        bindSettings()
-        updateSpeed()
-        startMonitoring()
-    }
-
-    deinit {
-        timer?.invalidate()
-    }
-
-    private func configureStatusItem() {
-        guard let button = statusItem.button else { return }
-        button.title = ""
-        button.image = nil
-        configureSpeedView(in: button)
-        updateStatusLabels(uploadText: "0 B/s", downloadText: "0 B/s")
-
-        let menu = NSMenu()
-        menu.autoenablesItems = false
         menu.delegate = self
-        statusItem.menu = menu
+        menu.autoenablesItems = false
+        for _ in 0..<4 { menu.addItem(withTitle: "", action: nil, keyEquivalent: "").isEnabled = false }
+        menu.addItem(.separator())
+        addAction("显示方向箭头", #selector(toggleArrows))
+        addAction("重置统计", #selector(resetStatistics), "r")
+        addAction("偏好设置…", #selector(showPreferences), ",")
+        menu.addItem(.separator())
+        addAction("退出", #selector(quit), "q")
+        item.menu = menu
+        item.button?.toolTip = "上排为上传，下排为下载。点击查看完整速率。"
+        item.button?.imagePosition = .imageOnly
+        layoutSubscription = settings.$arrows.sink { [weak self] enabled in
+            self?.arrows = enabled
+            self?.applyLayout()
+            self?.render()
+        }
+        subscription = settings.$refreshInterval.sink { [weak self] interval in
+            self?.schedule(interval.timeInterval)
+        }
+        refresh()
     }
 
-    private func startMonitoring() {
+    deinit { timer?.invalidate() }
+
+    private func addAction(_ title: String, _ action: Selector, _ key: String = "") {
+        menu.addItem(withTitle: title, action: action, keyEquivalent: key).target = self
+    }
+
+    private func schedule(_ seconds: TimeInterval) {
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: settings.refreshInterval.timeInterval, repeats: true) { [weak self] _ in
-            self?.updateSpeed()
-        }
-        if let timer {
-            RunLoop.main.add(timer, forMode: .common)
-        }
+        let next = Timer(timeInterval: seconds, repeats: true) { [weak self] _ in self?.refresh() }
+        next.fireDate = Date(timeIntervalSinceNow: seconds)
+        next.tolerance = min(0.1, seconds * 0.1)
+        RunLoop.main.add(next, forMode: .common)
+        timer = next
     }
 
-    private func bindSettings() {
-        settings.$refreshInterval
-            .dropFirst()
-            .sink { [weak self] _ in
-                self?.startMonitoring()
-                self?.updateSpeed()
+    private func refresh() {
+        monitor.sample()
+        render()
+        if tracking { updateMenu() }
+    }
+
+    private func applyLayout() {
+        item.length = arrows ? 34 : NSStatusItem.squareLength
+        menu.item(at: 5)?.state = arrows ? .on : .off
+        previous = ""
+    }
+
+    private func render() {
+        let up = SpeedFormatter.tiny(monitor.speed.tx)
+        let down = SpeedFormatter.tiny(monitor.speed.rx)
+        let key = up + "/" + down
+        guard key != previous else { return }
+        previous = key
+        item.button?.image = Self.icon(up: up, down: down, arrows: arrows)
+        item.button?.setAccessibilityLabel("上传 \(up) 每秒，下载 \(down) 每秒")
+    }
+
+    // A single template image avoids AppKit snapshotting a tree of subviews.
+    static func icon(up: String, down: String, arrows: Bool) -> NSImage {
+        let width: CGFloat = arrows ? 26 : 18
+        let image = NSImage(size: NSSize(width: width, height: 18), flipped: false) { _ in
+            for (text, y, arrow) in [(up, CGFloat(9), "↑"), (down, CGFloat(0), "↓")] {
+                let line = (arrows ? arrow + text : text) as NSString
+                var font = NSFont.systemFont(ofSize: 9)
+                let measured = line.size(withAttributes: [.font: font]).width
+                if measured > width {
+                    font = .systemFont(ofSize: 9 * width / measured)
+                }
+                let x = (width - line.size(withAttributes: [.font: font]).width) / 2
+                let baseline = y + (9 - font.capHeight) / 2
+                guard let context = NSGraphicsContext.current?.cgContext else { return false }
+                let label = NSAttributedString(string: line as String, attributes: [.font: font])
+                context.textMatrix = .identity
+                context.textPosition = CGPoint(x: x, y: baseline)
+                CTLineDraw(CTLineCreateWithAttributedString(label), context)
             }
-            .store(in: &cancellables)
-
-        settings.$displayUnit
-            .dropFirst()
-            .sink { [weak self] _ in
-                self?.updateSpeed()
-            }
-            .store(in: &cancellables)
-
-    }
-
-    private func updateSpeed() {
-        let speed = networkMonitor.sample()
-        totalRxBytes = speed.totalRxBytes
-        totalTxBytes = speed.totalTxBytes
-
-        let uploadText = SpeedFormatter.formatSpeed(speed.txBytesPerSecond, preference: settings.displayUnit)
-        let downloadText = SpeedFormatter.formatSpeed(speed.rxBytesPerSecond, preference: settings.displayUnit)
-        updateStatusLabels(uploadText: uploadText, downloadText: downloadText)
-    }
-
-    private func configureSpeedView(in button: NSStatusBarButton) {
-        guard speedStackView.superview == nil else { return }
-
-        let font = NSFont.monospacedSystemFont(ofSize: 8, weight: .regular)
-        [uploadLabel, downloadLabel].forEach { label in
-            label.font = font
-            label.alignment = .left
-            label.lineBreakMode = .byClipping
-            label.translatesAutoresizingMaskIntoConstraints = false
-            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+            return true
         }
-        [uploadArrowLabel, downloadArrowLabel].forEach { label in
-            label.font = .systemFont(ofSize: 9, weight: .medium)
-            label.alignment = .center
-            label.lineBreakMode = .byClipping
-            label.translatesAutoresizingMaskIntoConstraints = false
-            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        image.isTemplate = true
+        return image
+    }
+
+    private func updateMenu() {
+        let unit = settings.displayUnit
+        let lines = [
+            "↑ 上传  " + SpeedFormatter.formatSpeed(monitor.speed.tx, preference: unit),
+            "↓ 下载  " + SpeedFormatter.formatSpeed(monitor.speed.rx, preference: unit),
+            "本次上传  " + SpeedFormatter.formatBytes(monitor.total.tx),
+            "本次下载  " + SpeedFormatter.formatBytes(monitor.total.rx)
+        ]
+        for (index, text) in lines.enumerated() where menu.item(at: index)?.title != text {
+            menu.item(at: index)?.title = text
         }
-
-        speedStackView.orientation = .vertical
-        speedStackView.alignment = .leading
-        speedStackView.distribution = .fill
-        speedStackView.spacing = 0
-        speedStackView.translatesAutoresizingMaskIntoConstraints = false
-
-        let uploadRow = makeSpeedRow(arrowLabel: uploadArrowLabel, valueLabel: uploadLabel)
-        let downloadRow = makeSpeedRow(arrowLabel: downloadArrowLabel, valueLabel: downloadLabel)
-
-        speedStackView.addArrangedSubview(uploadRow)
-        speedStackView.addArrangedSubview(downloadRow)
-
-        button.addSubview(speedStackView)
-        NSLayoutConstraint.activate([
-            speedStackView.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 6),
-            speedStackView.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -6),
-            speedStackView.centerYAnchor.constraint(equalTo: button.centerYAnchor)
-        ])
     }
 
-    private func makeSpeedRow(arrowLabel: NSTextField, valueLabel: NSTextField) -> NSStackView {
-        let row = NSStackView(views: [arrowLabel, valueLabel])
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.distribution = .fill
-        row.spacing = 2
-        row.translatesAutoresizingMaskIntoConstraints = false
+    func menuWillOpen(_ menu: NSMenu) { tracking = true; updateMenu() }
+    func menuDidClose(_ menu: NSMenu) { tracking = false }
 
-        NSLayoutConstraint.activate([
-            arrowLabel.widthAnchor.constraint(equalToConstant: 8),
-            row.heightAnchor.constraint(equalToConstant: 8)
-        ])
-
-        return row
+    @objc private func toggleArrows() {
+        settings.arrows.toggle()
     }
 
-    private func updateStatusLabels(uploadText: String, downloadText: String) {
-        uploadLabel.stringValue = uploadText
-        downloadLabel.stringValue = downloadText
-        statusItem.length = max(ceil(speedStackView.fittingSize.width) + 12, 44)
-    }
-
-    private func rebuildMenu() {
-        let menu = NSMenu()
-
-        let uploadItem = NSMenuItem(title: "本次上传: \(SpeedFormatter.formatBytes(totalTxBytes))", action: nil, keyEquivalent: "")
-        uploadItem.isEnabled = false
-        menu.addItem(uploadItem)
-
-        let downloadItem = NSMenuItem(title: "本次下载: \(SpeedFormatter.formatBytes(totalRxBytes))", action: nil, keyEquivalent: "")
-        downloadItem.isEnabled = false
-        menu.addItem(downloadItem)
-
-        menu.addItem(.separator())
-
-        let refreshIntervalItem = NSMenuItem(title: "刷新间隔: \(settings.refreshInterval.title)", action: nil, keyEquivalent: "")
-        refreshIntervalItem.isEnabled = false
-        menu.addItem(refreshIntervalItem)
-
-        let displayUnitItem = NSMenuItem(title: "显示单位: \(settings.displayUnit.title)", action: nil, keyEquivalent: "")
-        displayUnitItem.isEnabled = false
-        menu.addItem(displayUnitItem)
-
-        menu.addItem(.separator())
-
-        let resetStatsItem = NSMenuItem(title: "重置统计", action: #selector(resetStatisticsFromMenu), keyEquivalent: "r")
-        resetStatsItem.target = self
-        menu.addItem(resetStatsItem)
-
-        let prefsItem = NSMenuItem(title: "偏好设置...", action: #selector(showPreferences), keyEquivalent: ",")
-        prefsItem.target = self
-        menu.addItem(prefsItem)
-
-        let launchAtLoginItem = NSMenuItem(title: "开机自启动", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
-        launchAtLoginItem.target = self
-        launchAtLoginItem.state = .off
-        launchAtLoginItem.isEnabled = false
-        menu.addItem(launchAtLoginItem)
-
-        menu.addItem(.separator())
-
-        let quitItem = NSMenuItem(title: "退出", action: #selector(quit), keyEquivalent: "q")
-        quitItem.target = self
-        menu.addItem(quitItem)
-
-        statusItem.menu = menu
-    }
-
-    @objc
-    private func showPreferences() {
+    @objc func showPreferences() {
         if preferencesWindowController == nil {
             preferencesWindowController = PreferencesWindowController(settings: settings)
         }
-
         preferencesWindowController?.showWindow(nil)
-        preferencesWindowController?.window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    @objc
-    private func resetStatisticsFromMenu() {
-        resetStatistics()
+    @objc private func resetStatistics() {
+        monitor.resetStatistics()
+        render()
+        updateMenu()
     }
 
-    @objc
-    private func toggleLaunchAtLogin() {}
-
-    @objc
-    private func quit() {
-        NSApplication.shared.terminate(nil)
-    }
-
-    private func resetStatistics() {
-        networkMonitor.resetStatistics()
-        totalRxBytes = 0
-        totalTxBytes = 0
-        updateSpeed()
-    }
-}
-
-extension StatusBarController: NSMenuDelegate {
-    func menuWillOpen(_ menu: NSMenu) {
-        rebuildMenu()
-    }
+    @objc private func quit() { NSApp.terminate(nil) }
 }
