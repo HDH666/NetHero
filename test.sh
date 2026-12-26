@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-mkdir -p .build
-swiftc NetworkSpeedBar/*/*.swift Tests/main.swift -o .build/tests
+plutil -lint NetworkSpeedBar.xcodeproj/project.pbxproj
+./build.sh
+sources=()
+for file in NetworkSpeedBar/*.swift; do
+    if [[ "$file" != NetworkSpeedBar/AppDelegate.swift ]]; then sources+=("$file"); fi
+done
+swiftc "${sources[@]}" Tests/main.swift -o .build/tests
 .build/tests
