@@ -60,12 +60,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     private func render() {
-        let up = TrafficFormatter.formatSpeed(monitor.speed?.tx)
-        let down = TrafficFormatter.formatSpeed(monitor.speed?.rx)
+        let up = TrafficFormatter.formatSpeed(monitor.speed.tx)
+        let down = TrafficFormatter.formatSpeed(monitor.speed.rx)
         guard previous?.up != up || previous?.down != down else { return }
         previous = (up, down)
         item.button?.image = SpeedRenderer.icon(up: up, down: down)
-        item.button?.setAccessibilityLabel(monitor.speed == nil ? "网速暂不可用" : "上传 \(up.label) 每秒，下载 \(down.label) 每秒")
+        let upload = monitor.speed.tx == nil ? "暂不可用" : "\(up.label) 每秒"
+        let download = monitor.speed.rx == nil ? "暂不可用" : "\(down.label) 每秒"
+        item.button?.setAccessibilityLabel("上传\(upload)，下载\(download)")
     }
 
     private func updateMenu() {

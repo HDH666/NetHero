@@ -1,5 +1,7 @@
 # NetworkSpeedBar · Compact
 
+[Download v1.2.0](https://github.com/HDH666/NetworkSpeedBar/releases/tag/v1.2.0) for Apple silicon Macs running macOS 13 or later (arm64 only). The app is ad hoc signed and has no Apple notarization. macOS may block it on first launch.
+
 [简体中文](README.zh.md)
 
 A native AppKit menu bar app based on [eiis/NetworkSpeedBar v1.1.0](https://github.com/eiis/NetworkSpeedBar/tree/v1.1.0). The 34 pt item uses the macOS system font with monospaced digits. ↑ Upload appears above ↓ download. Arrows and units stay in fixed columns.
@@ -9,6 +11,8 @@ A native AppKit menu bar app based on [eiis/NetworkSpeedBar v1.1.0](https://gith
 - Click 开机自启 to launch the app at login. A checkmark indicates that it is enabled. If approval is required, the app opens Login Items in System Settings.
 - Rates show `–` at launch, after a reset or failed read, when no interfaces have comparable counters, or when successful samples are at least five seconds apart (including sleep). A valid interval with no traffic shows `0B`.
 
+Upload and download are calculated independently. A counter rollback shows `–` only for the direction with no comparable interface. Other valid counters continue contributing to the totals.
+
 ## What counts
 
 The app reads 64-bit byte counters on active, running interfaces named `en` followed by digits, including Wi-Fi and Ethernet. Totals include local traffic and the underlying VPN transport. The app skips separate `utun` counters. It neither inspects packet contents nor sends statistics anywhere.
@@ -17,7 +21,7 @@ Each interface has its own baseline. A failed read preserves the last good sampl
 
 ## Build and test
 
-On macOS 13 or later, install recent Xcode Command Line Tools and run the following commands.
+On an Apple silicon Mac running macOS 13 or later, install recent Xcode Command Line Tools and run the following commands.
 
 ```sh
 git clone https://github.com/HDH666/NetworkSpeedBar.git

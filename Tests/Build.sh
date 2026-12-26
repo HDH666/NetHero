@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-cp -R App.xcconfig build.sh NetworkSpeedBar "$scratch/"
+cp -R LICENSE App.xcconfig build.sh NetworkSpeedBar "$scratch/"
 cd "$scratch"
 app=.build/NetworkSpeedBar.app
 mkdir -p "$app/Contents/Resources"

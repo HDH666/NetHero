@@ -6,21 +6,24 @@ struct TrafficBytes: Equatable {
     var tx: UInt64 = 0
 }
 
+// nil means no interface had comparable counters in this direction.
+struct DirectionalBytes: Equatable {
+    var rx: UInt64?
+    var tx: UInt64?
+}
+
 struct TrafficSnapshot {
     let links: [UInt16: TrafficBytes]
     let time: ContinuousClock.Instant
 
-    func delta(from old: TrafficSnapshot) -> TrafficBytes? {
-        var delta = TrafficBytes()
-        var comparable = false
+    func delta(from old: TrafficSnapshot) -> DirectionalBytes {
+        var delta = DirectionalBytes()
         for (index, now) in links {
             guard let previous = old.links[index] else { continue }
-            guard now.rx >= previous.rx || now.tx >= previous.tx else { continue }
-            comparable = true
-            if now.rx >= previous.rx { delta.rx += now.rx - previous.rx }
-            if now.tx >= previous.tx { delta.tx += now.tx - previous.tx }
+            if now.rx >= previous.rx { delta.rx = (delta.rx ?? 0) + (now.rx - previous.rx) }
+            if now.tx >= previous.tx { delta.tx = (delta.tx ?? 0) + (now.tx - previous.tx) }
         }
-        return comparable ? delta : nil
+        return delta
     }
 }
 
@@ -28,7 +31,7 @@ final class NetworkTrafficMonitor {
     private var last: TrafficSnapshot?
     private var buffer = Data(count: 16_384)
     private(set) var total = TrafficBytes()
-    private(set) var speed: TrafficBytes?
+    private(set) var speed = DirectionalBytes()
 
     func sample(reset: Bool = false) {
         let links = readLinks()
@@ -39,19 +42,21 @@ final class NetworkTrafficMonitor {
 
     // A failed read invalidates the displayed rate, not the last good counters.
     func record(_ now: TrafficSnapshot?, reset: Bool = false) {
-        speed = nil
+        speed = DirectionalBytes()
         if reset {
             total = TrafficBytes()
             last = nil
         }
         guard let now else { return }
         defer { last = now }
-        guard let last, let delta = now.delta(from: last) else { return }
+        guard let last else { return }
+        let delta = now.delta(from: last)
         let dt = last.time.duration(to: now.time) / .seconds(1)
-        total.rx += delta.rx
-        total.tx += delta.tx
+        total.rx += delta.rx ?? 0
+        total.tx += delta.tx ?? 0
         guard dt > 0.001, dt < 5 else { return }
-        speed = TrafficBytes(rx: UInt64(Double(delta.rx) / dt), tx: UInt64(Double(delta.tx) / dt))
+        speed.rx = delta.rx.map { UInt64(Double($0) / dt) }
+        speed.tx = delta.tx.map { UInt64(Double($0) / dt) }
     }
 
     // Read native 64-bit counters. Avoid counting tunneled bytes again on utun.

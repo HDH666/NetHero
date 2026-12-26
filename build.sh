@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ $# -ne 0 ]]; then echo "Usage: ./build.sh" >&2; exit 2; fi
 mkdir -p .build
 stage=$(mktemp -d .build/stage.XXXXXXXX)
 trap 'rm -rf "$stage"' EXIT
@@ -23,8 +24,11 @@ plutil -replace CFBundleVersion -string "$build" "$plist"
 plutil -replace CFBundleShortVersionString -string "$version" "$plist"
 plutil -replace LSMinimumSystemVersion -string "$target" "$plist"
 cp NetworkSpeedBar/Resources/AppIcon.icns "$app/Contents/Resources/"
+cp LICENSE "$app/Contents/Resources/"
+binary="$app/Contents/MacOS/NetworkSpeedBar"
+arch=$(setting ARCHS)
 swiftc -swift-version "$swift" -O -whole-module-optimization \
-    -target "$(uname -m)-apple-macosx$target" NetworkSpeedBar/*.swift -o "$app/Contents/MacOS/NetworkSpeedBar"
+    -target "$arch-apple-macosx$target" NetworkSpeedBar/*.swift -o "$binary"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 
