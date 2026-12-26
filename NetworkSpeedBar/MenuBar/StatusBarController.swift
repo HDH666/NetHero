@@ -21,8 +21,9 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         item.button?.toolTip = "上排为上传，下排为下载。点击查看本次累计流量。"
         item.button?.imagePosition = .imageOnly
         refresh()
-        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
-        timer.fireDate = Date(timeIntervalSinceNow: 1)
+        let interval: TimeInterval = 2
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in self?.refresh() }
+        timer.fireDate = Date(timeIntervalSinceNow: interval)
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }
