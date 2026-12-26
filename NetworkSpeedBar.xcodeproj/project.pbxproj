@@ -13,6 +13,11 @@
 		8005AD0E67783D786E5A2A58 /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7F0DB1A66348C272FD72C1 /* StatusBarController.swift */; };
 		E4E9E236192EE3AF80D6397F /* TrafficFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 993D4AE5327F492C7AFA457C /* TrafficFormatter.swift */; };
 		F07470D6C44BDCDE1FC2B68F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6314B3734F0B238E506B7A0 /* AppDelegate.swift */; };
+		DDBAFF9D3D95487A94832282 /* NetworkTrafficMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BDFEE9D6FDFFD86C73B7927 /* NetworkTrafficMonitor.swift */; };
+		EF7AE4EE9D8D4E16AB64FB48 /* TrafficFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 993D4AE5327F492C7AFA457C /* TrafficFormatter.swift */; };
+		F8FF012865E94AA3B11A2977 /* SpeedRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7E1DAF5EED8688C37841993 /* SpeedRenderer.swift */; };
+		2A1967B06915437082E48103 /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7F0DB1A66348C272FD72C1 /* StatusBarController.swift */; };
+		1D20DFD0A7C74EF5A800CBBA /* Regression.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B18A805BEA46A9968E7E72 /* Regression.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,12 +29,15 @@
 		A6314B3734F0B238E506B7A0 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		E7E1DAF5EED8688C37841993 /* SpeedRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedRenderer.swift; sourceTree = "<group>"; };
 		ED7F0DB1A66348C272FD72C1 /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
+		2CC184BE3FA748B580CB84FA /* NetworkSpeedBarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NetworkSpeedBarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F8B18A805BEA46A9968E7E72 /* Regression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Regression.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		0779F4EE577DF6E18809A2EA /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				2CC184BE3FA748B580CB84FA /* NetworkSpeedBarTests.xctest */,
 				73EA07BD6B7841BA082B280F /* NetworkSpeedBar.app */,
 			);
 			name = Products;
@@ -61,11 +69,20 @@
 			children = (
 				B83C4A19DE81A68C468AB192 /* App.xcconfig */,
 				7860D98DFA66175E673C4CC1 /* NetworkSpeedBar */,
+				153BF474F48E4B9DBDF27194 /* Tests */,
 				0779F4EE577DF6E18809A2EA /* Products */,
 			);
 			sourceTree = "<group>";
 		};
 
+		153BF474F48E4B9DBDF27194 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				F8B18A805BEA46A9968E7E72 /* Regression.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -86,6 +103,19 @@
 			productName = NetworkSpeedBar;
 			productReference = 73EA07BD6B7841BA082B280F /* NetworkSpeedBar.app */;
 			productType = "com.apple.product-type.application";
+		};
+		ECB8F8FF658B4EE7A9EA2831 /* NetworkSpeedBarTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2755D427FB842678A18EB99;
+			buildPhases = (
+				04FDD3F537374939BD247D9F /* Sources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = NetworkSpeedBarTests;
+			productName = NetworkSpeedBarTests;
+			productReference = 2CC184BE3FA748B580CB84FA /* NetworkSpeedBarTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -115,6 +145,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				ECB8F8FF658B4EE7A9EA2831 /* NetworkSpeedBarTests */,
 				E04DD36AAD55CB438A1FCCA4 /* NetworkSpeedBar */,
 			);
 		};
@@ -141,6 +172,18 @@
 				E4E9E236192EE3AF80D6397F /* TrafficFormatter.swift in Sources */,
 				4BF76B538909E7526C3A6C26 /* SpeedRenderer.swift in Sources */,
 				8005AD0E67783D786E5A2A58 /* StatusBarController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		04FDD3F537374939BD247D9F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDBAFF9D3D95487A94832282 /* NetworkTrafficMonitor.swift in Sources */,
+				EF7AE4EE9D8D4E16AB64FB48 /* TrafficFormatter.swift in Sources */,
+				F8FF012865E94AA3B11A2977 /* SpeedRenderer.swift in Sources */,
+				2A1967B06915437082E48103 /* StatusBarController.swift in Sources */,
+				1D20DFD0A7C74EF5A800CBBA /* Regression.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -296,6 +339,28 @@
 			};
 			name = Release;
 		};
+		2CA1FD0D60A24CCF921492E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B83C4A19DE81A68C468AB192 /* App.xcconfig */;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		8D2DFBBE37F14BE9B12F456C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B83C4A19DE81A68C468AB192 /* App.xcconfig */;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -313,6 +378,15 @@
 			buildConfigurations = (
 				ADAF027E1E450B90F809CEF1 /* Debug */,
 				F7D07B5674BE02611FE98597 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D2755D427FB842678A18EB99 /* NetworkSpeedBarTests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2CA1FD0D60A24CCF921492E6 /* Debug */,
+				8D2DFBBE37F14BE9B12F456C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

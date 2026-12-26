@@ -1,7 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-app=.build/NetworkSpeedBar.app
+mkdir -p .build
+stage=$(mktemp -d .build/stage.XXXXXXXX)
+trap 'rm -rf "$stage"' EXIT
+app="$stage/NetworkSpeedBar.app"
 mkdir -p "$app/Contents/"{MacOS,Resources}
 # Read the same simple key/value settings used by the Xcode target.
 setting() {
@@ -24,3 +27,11 @@ swiftc -swift-version "$swift" -O -whole-module-optimization \
     -target "$(uname -m)-apple-macosx$target" NetworkSpeedBar/*.swift -o "$app/Contents/MacOS/NetworkSpeedBar"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
+
+# Keep the previous bundle intact until its replacement passes verification.
+dest=.build/NetworkSpeedBar.app
+if [[ -e "$dest" ]]; then mv "$dest" "$stage/previous.app"; fi
+if ! mv "$app" "$dest"; then
+    if [[ -d "$stage/previous.app" ]]; then mv "$stage/previous.app" "$dest"; fi
+    exit 1
+fi

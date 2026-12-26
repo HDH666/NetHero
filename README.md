@@ -7,7 +7,7 @@ A native AppKit menu bar app based on [eiis/NetworkSpeedBar v1.1.0](https://gith
 - Rates refresh every two seconds and show average bytes per second over the actual sample interval. Units scale automatically, with 1024 bytes per K.
 - Click to view session upload and download totals, reset both counters or quit. Totals live in memory and clear on exit.
 - Click 开机自启 to launch the app at login. A checkmark indicates that it is enabled. If approval is required, the app opens Login Items in System Settings.
-- Rates show `–` at launch, after a reset or failed read, or when successful samples are at least five seconds apart. A valid interval with no traffic shows `0B`.
+- Rates show `–` at launch, after a reset or failed read, when no interfaces have comparable counters, or when successful samples are at least five seconds apart (including sleep). A valid interval with no traffic shows `0B`.
 
 ## What counts
 
@@ -26,7 +26,7 @@ cd NetworkSpeedBar
 open .build/NetworkSpeedBar.app
 ```
 
-`./test.sh` checks project syntax, calls `./build.sh` to build and verify the local ad hoc signature, then tests sampling, formatting and rendering. Run `./build.sh` alone to skip tests. You can also open the project in Xcode. Both builds share version, bundle ID and deployment settings in `App.xcconfig`.
+`./test.sh` checks project syntax, calls `./build.sh` to build and verify the local ad hoc signature, then tests sampling, formatting, rendering, menus and launch at login. A fake login service leaves system settings untouched. The script also checks stale resource removal and failed build recovery in a temporary directory. Run `./build.sh` alone to skip tests. You can also run the same Swift tests in Xcode with ⌘U. Both builds share version, bundle ID and deployment settings in `App.xcconfig`.
 
 This fork has its own bundle ID. The upstream Homebrew cask and DMG install the original app.
 
