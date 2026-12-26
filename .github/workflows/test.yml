@@ -18,11 +18,5 @@ jobs:
           persist-credentials: false
       - name: Build, verify signing and run regression tests
         run: ./test.sh
-      - name: Verify universal release build
-        run: |
-          ./build.sh --universal
-          binary=.build/NetworkSpeedBar.app/Contents/MacOS/NetworkSpeedBar
-          lipo "$binary" -verify_arch arm64
-          lipo "$binary" -verify_arch x86_64
       - name: Test shared Xcode scheme
-        run: xcodebuild test -project NetworkSpeedBar.xcodeproj -scheme NetworkSpeedBar -destination 'platform=macOS' CODE_SIGN_IDENTITY="-"
+        run: xcodebuild test -project NetworkSpeedBar.xcodeproj -scheme NetworkSpeedBar -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY="-"

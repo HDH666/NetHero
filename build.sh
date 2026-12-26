@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ $# -ne 0 ]]; then echo "Usage: ./build.sh" >&2; exit 2; fi
 mkdir -p .build
 stage=$(mktemp -d .build/stage.XXXXXXXX)
 trap 'rm -rf "$stage"' EXIT
@@ -25,19 +26,9 @@ plutil -replace LSMinimumSystemVersion -string "$target" "$plist"
 cp NetworkSpeedBar/Resources/AppIcon.icns "$app/Contents/Resources/"
 cp LICENSE "$app/Contents/Resources/"
 binary="$app/Contents/MacOS/NetworkSpeedBar"
-compile() {
-    swiftc -swift-version "$swift" -O -whole-module-optimization \
-        -target "$1-apple-macosx$target" NetworkSpeedBar/*.swift -o "$2"
-}
-case "${1:-}" in
-    "") compile "$(uname -m)" "$binary" ;;
-    --universal)
-        compile arm64 "$stage/arm64"
-        compile x86_64 "$stage/x86_64"
-        lipo -create "$stage/arm64" "$stage/x86_64" -output "$binary"
-        ;;
-    *) echo "Usage: ./build.sh [--universal]" >&2; exit 2 ;;
-esac
+arch=$(setting ARCHS)
+swiftc -swift-version "$swift" -O -whole-module-optimization \
+    -target "$arch-apple-macosx$target" NetworkSpeedBar/*.swift -o "$binary"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 

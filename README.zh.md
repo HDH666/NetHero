@@ -1,6 +1,6 @@
 # NetworkSpeedBar · 紧凑版
 
-[下载 v1.2.0](https://github.com/HDH666/NetworkSpeedBar/releases/tag/v1.2.0)，支持 macOS 13 及以上的 Apple 芯片和 Intel Mac。压缩包内的应用使用临时签名，未经 Apple 公证，首次启动时可能被系统拦截。可运行 `./build.sh --universal` 在本机构建通用版。
+[下载 v1.2.0](https://github.com/HDH666/NetworkSpeedBar/releases/tag/v1.2.0)，仅支持运行 macOS 13 或更高版本的 Apple 芯片 Mac（arm64）。应用使用临时签名，未经 Apple 公证，首次启动时可能被系统拦截。
 
 [English](README.md)
 
@@ -21,7 +21,7 @@
 
 ## 构建与测试
 
-在 macOS 13 或更高版本上安装新版 Xcode 命令行工具，然后执行以下命令。
+在运行 macOS 13 或更高版本的 Apple 芯片 Mac 上安装新版 Xcode 命令行工具，然后执行以下命令。
 
 ```sh
 git clone https://github.com/HDH666/NetworkSpeedBar.git

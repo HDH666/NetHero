@@ -1,6 +1,6 @@
 # NetworkSpeedBar · Compact
 
-[Download v1.2.0](https://github.com/HDH666/NetworkSpeedBar/releases/tag/v1.2.0) for Apple silicon and Intel Macs running macOS 13 or later. The ZIP contains an ad hoc signed app without Apple notarization. macOS may block it on first launch. Run `./build.sh --universal` to build both architectures locally.
+[Download v1.2.0](https://github.com/HDH666/NetworkSpeedBar/releases/tag/v1.2.0) for Apple silicon Macs running macOS 13 or later (arm64 only). The app is ad hoc signed and has no Apple notarization. macOS may block it on first launch.
 
 [简体中文](README.zh.md)
 
@@ -21,7 +21,7 @@ Each interface has its own baseline. A failed read preserves the last good sampl
 
 ## Build and test
 
-On macOS 13 or later, install recent Xcode Command Line Tools and run the following commands.
+On an Apple silicon Mac running macOS 13 or later, install recent Xcode Command Line Tools and run the following commands.
 
 ```sh
 git clone https://github.com/HDH666/NetworkSpeedBar.git
