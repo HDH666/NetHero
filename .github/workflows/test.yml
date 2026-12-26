@@ -21,6 +21,8 @@ jobs:
       - name: Verify universal release build
         run: |
           ./build.sh --universal
-          lipo -verify_arch arm64 x86_64 .build/NetworkSpeedBar.app/Contents/MacOS/NetworkSpeedBar
+          binary=.build/NetworkSpeedBar.app/Contents/MacOS/NetworkSpeedBar
+          lipo "$binary" -verify_arch arm64
+          lipo "$binary" -verify_arch x86_64
       - name: Test shared Xcode scheme
         run: xcodebuild test -project NetworkSpeedBar.xcodeproj -scheme NetworkSpeedBar -destination 'platform=macOS' CODE_SIGN_IDENTITY="-"
