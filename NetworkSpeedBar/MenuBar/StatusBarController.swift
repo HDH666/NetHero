@@ -1,15 +1,11 @@
 import AppKit
-import Combine
 import CoreText
 
 final class StatusBarController: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: 34)
     private let monitor = NetworkMonitor()
-    private let settings = AppSettings.shared
     private let menu = NSMenu()
-    private var preferencesWindowController: PreferencesWindowController?
     private var timer: Timer?
-    private var subscription: AnyCancellable?
     private var previous = ""
     private var tracking = false
 
@@ -20,31 +16,21 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         for _ in 0..<2 { menu.addItem(withTitle: "", action: nil, keyEquivalent: "").isEnabled = false }
         menu.addItem(.separator())
         addAction("重置统计", #selector(resetStatistics), "r")
-        addAction("偏好设置…", #selector(showPreferences), ",")
-        menu.addItem(.separator())
         addAction("退出", #selector(quit), "q")
         item.menu = menu
         item.button?.toolTip = "上排为上传，下排为下载。点击查看本次累计流量。"
         item.button?.imagePosition = .imageOnly
-        subscription = settings.$refreshInterval.sink { [weak self] interval in
-            self?.schedule(interval.timeInterval)
-        }
         refresh()
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
+        timer.fireDate = Date(timeIntervalSinceNow: 1)
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
     }
 
     deinit { timer?.invalidate() }
 
     private func addAction(_ title: String, _ action: Selector, _ key: String = "") {
         menu.addItem(withTitle: title, action: action, keyEquivalent: key).target = self
-    }
-
-    private func schedule(_ seconds: TimeInterval) {
-        timer?.invalidate()
-        let next = Timer(timeInterval: seconds, repeats: true) { [weak self] _ in self?.refresh() }
-        next.fireDate = Date(timeIntervalSinceNow: seconds)
-        next.tolerance = min(0.1, seconds * 0.1)
-        RunLoop.main.add(next, forMode: .common)
-        timer = next
     }
 
     private func refresh() {
@@ -106,14 +92,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) { tracking = true; updateMenu() }
     func menuDidClose(_ menu: NSMenu) { tracking = false }
-
-    @objc func showPreferences() {
-        if preferencesWindowController == nil {
-            preferencesWindowController = PreferencesWindowController(settings: settings)
-        }
-        preferencesWindowController?.showWindow(nil)
-        NSApp.activate(ignoringOtherApps: true)
-    }
 
     @objc private func resetStatistics() {
         monitor.resetStatistics()
