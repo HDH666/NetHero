@@ -35,3 +35,9 @@ open .build/NetworkSpeedBar.app
 This fork has its own bundle ID. The upstream Homebrew cask and DMG install the original app.
 
 [MIT license](LICENSE)
+
+## Create a DMG
+
+On an Apple silicon Mac with Python 3.13 and Xcode Command Line Tools, run `./package-dmg.sh` or reuse a signed app with `./package-dmg.sh path/to/release.zip`. The script isolates Python dependencies under `.build/` and writes the DMG and SHA-256 checksum to `.build/release/`. Open the image and drag the app to Applications.
+
+Publishing a GitHub Release with a `vMAJOR.MINOR.PATCH` tag matching `App.xcconfig` triggers DMG packaging. The workflow uses the release’s arm64 ZIP when available, otherwise builds the tag, and skips an existing DMG.

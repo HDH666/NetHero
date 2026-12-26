@@ -1,0 +1,54 @@
+name: Package release DMG
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check version and find existing release assets
+        id: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(awk '$1 == "MARKETING_VERSION" {print $3}' App.xcconfig)
+          [[ "$TAG" == "v$version" ]]
+          base="NetworkSpeedBar-$version-arm64"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          names=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          if grep -Fxq "$base.dmg" <<< "$names"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif grep -Fxq "$base.zip" <<< "$names"; then
+            gh release download "$TAG" --pattern "$base.zip"
+          fi
+      - name: Package the published ZIP or build the release tag
+        if: steps.assets.outputs.exists != 'true'
+        env:
+          BASE: ${{ steps.assets.outputs.base }}
+        run: |
+          if [[ -f "$BASE.zip" ]]; then
+            ./package-dmg.sh "$BASE.zip"
+          else
+            ./package-dmg.sh
+          fi
+          cd .build/release
+          shasum -a 256 -c "$BASE.dmg.sha256"
+      - name: Attach disk image and checksum
+        if: steps.assets.outputs.exists != 'true'
+        env:
+          BASE: ${{ steps.assets.outputs.base }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" ".build/release/$BASE.dmg" ".build/release/$BASE.dmg.sha256"
