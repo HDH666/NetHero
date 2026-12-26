@@ -1,17 +1,17 @@
 import Darwin
 import Foundation
 
-struct LinkBytes: Equatable {
+struct TrafficBytes: Equatable {
     var rx: UInt64 = 0
     var tx: UInt64 = 0
 }
 
-struct SpeedSnapshot {
-    let links: [UInt16: LinkBytes]
+struct TrafficSnapshot {
+    let links: [UInt16: TrafficBytes]
     let time: TimeInterval
 
-    func delta(from old: SpeedSnapshot) -> LinkBytes {
-        var delta = LinkBytes()
+    func delta(from old: TrafficSnapshot) -> TrafficBytes {
+        var delta = TrafficBytes()
         for (index, now) in links {
             guard let previous = old.links[index] else { continue }
             if now.rx >= previous.rx { delta.rx += now.rx - previous.rx }
@@ -21,23 +21,23 @@ struct SpeedSnapshot {
     }
 }
 
-final class NetworkMonitor {
-    private var last: SpeedSnapshot?
+final class NetworkTrafficMonitor {
+    private var last: TrafficSnapshot?
     private var buffer = Data(count: 16_384)
-    private(set) var total = LinkBytes()
-    private(set) var speed: LinkBytes?
+    private(set) var total = TrafficBytes()
+    private(set) var speed: TrafficBytes?
 
     func sample(reset: Bool = false) {
         let links = readLinks()
         let time = ProcessInfo.processInfo.systemUptime
-        record(links.map { SpeedSnapshot(links: $0, time: time) }, reset: reset)
+        record(links.map { TrafficSnapshot(links: $0, time: time) }, reset: reset)
     }
 
     // A failed read invalidates the displayed rate, not the last good counters.
-    func record(_ now: SpeedSnapshot?, reset: Bool = false) {
+    func record(_ now: TrafficSnapshot?, reset: Bool = false) {
         speed = nil
         if reset {
-            total = LinkBytes()
+            total = TrafficBytes()
             last = nil
         }
         guard let now else { return }
@@ -48,11 +48,11 @@ final class NetworkMonitor {
         total.rx += delta.rx
         total.tx += delta.tx
         guard dt > 0.001, dt < 5 else { return }
-        speed = LinkBytes(rx: UInt64(Double(delta.rx) / dt), tx: UInt64(Double(delta.tx) / dt))
+        speed = TrafficBytes(rx: UInt64(Double(delta.rx) / dt), tx: UInt64(Double(delta.tx) / dt))
     }
 
     // Read native 64-bit counters. Avoid counting tunneled bytes again on utun.
-    private func readLinks() -> [UInt16: LinkBytes]? {
+    private func readLinks() -> [UInt16: TrafficBytes]? {
         var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, 0, NET_RT_IFLIST2, 0]
         while true {
             var size = buffer.count
@@ -70,8 +70,8 @@ final class NetworkMonitor {
         return nil
     }
 
-    static func parse(_ bytes: UnsafeRawBufferPointer) -> [UInt16: LinkBytes]? {
-        var links = [UInt16: LinkBytes]()
+    static func parse(_ bytes: UnsafeRawBufferPointer) -> [UInt16: TrafficBytes]? {
+        var links = [UInt16: TrafficBytes]()
         var offset = 0
         let header = MemoryLayout<if_msghdr2>.size
         let name = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_data)!
@@ -90,7 +90,7 @@ final class NetworkMonitor {
                   bytes[address + 1] == AF_LINK, count >= 3, count <= length - header - name,
                   bytes[start..<(start + count)].starts(with: "en".utf8),
                   bytes[(start + 2)..<(start + count)].allSatisfy({ (48...57).contains($0) }) else { continue }
-            links[msg.ifm_index] = LinkBytes(rx: msg.ifm_data.ifi_ibytes, tx: msg.ifm_data.ifi_obytes)
+            links[msg.ifm_index] = TrafficBytes(rx: msg.ifm_data.ifi_ibytes, tx: msg.ifm_data.ifi_obytes)
         }
         return links
     }
