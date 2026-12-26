@@ -8,16 +8,19 @@ struct TrafficBytes: Equatable {
 
 struct TrafficSnapshot {
     let links: [UInt16: TrafficBytes]
-    let time: TimeInterval
+    let time: ContinuousClock.Instant
 
-    func delta(from old: TrafficSnapshot) -> TrafficBytes {
+    func delta(from old: TrafficSnapshot) -> TrafficBytes? {
         var delta = TrafficBytes()
+        var comparable = false
         for (index, now) in links {
             guard let previous = old.links[index] else { continue }
+            guard now.rx >= previous.rx || now.tx >= previous.tx else { continue }
+            comparable = true
             if now.rx >= previous.rx { delta.rx += now.rx - previous.rx }
             if now.tx >= previous.tx { delta.tx += now.tx - previous.tx }
         }
-        return delta
+        return comparable ? delta : nil
     }
 }
 
@@ -29,7 +32,8 @@ final class NetworkTrafficMonitor {
 
     func sample(reset: Bool = false) {
         let links = readLinks()
-        let time = ProcessInfo.processInfo.systemUptime
+        // Include sleep in the gap check, even when the system was awake only briefly.
+        let time = ContinuousClock.now
         record(links.map { TrafficSnapshot(links: $0, time: time) }, reset: reset)
     }
 
@@ -42,9 +46,8 @@ final class NetworkTrafficMonitor {
         }
         guard let now else { return }
         defer { last = now }
-        guard let last else { return }
-        let dt = now.time - last.time
-        let delta = now.delta(from: last)
+        guard let last, let delta = now.delta(from: last) else { return }
+        let dt = last.time.duration(to: now.time) / .seconds(1)
         total.rx += delta.rx
         total.tx += delta.tx
         guard dt > 0.001, dt < 5 else { return }
@@ -80,14 +83,20 @@ final class NetworkTrafficMonitor {
             let length = Int(bytes.loadUnaligned(fromByteOffset: offset, as: UInt16.self))
             guard length >= 4, length <= bytes.count - offset else { return nil }
             defer { offset += length }
-            guard bytes[offset + 3] == RTM_IFINFO2, length >= header + name + 3 else { continue }
+            guard bytes[offset + 3] == RTM_IFINFO2 else { continue }
+            // A corrupt record invalidates the snapshot, otherwise we lose the baseline.
+            guard length >= header + name else { return nil }
             let msg = bytes.loadUnaligned(fromByteOffset: offset, as: if_msghdr2.self)
             let flags = IFF_UP | IFF_RUNNING
             let address = offset + header
             let start = address + name
             let count = Int(bytes[address + MemoryLayout<sockaddr_dl>.offset(of: \.sdl_nlen)!])
-            guard msg.ifm_flags & flags == flags,
-                  bytes[address + 1] == AF_LINK, count >= 3, count <= length - header - name,
+            let addressLength = Int(bytes[address])
+            let hardware = Int(bytes[address + MemoryLayout<sockaddr_dl>.offset(of: \.sdl_alen)!])
+            let selector = Int(bytes[address + MemoryLayout<sockaddr_dl>.offset(of: \.sdl_slen)!])
+            guard bytes[address + 1] == AF_LINK, addressLength <= length - header,
+                  count > 0, name + count + hardware + selector <= addressLength else { return nil }
+            guard msg.ifm_flags & flags == flags, count >= 3,
                   bytes[start..<(start + count)].starts(with: "en".utf8),
                   bytes[(start + 2)..<(start + count)].allSatisfy({ (48...57).contains($0) }) else { continue }
             links[msg.ifm_index] = TrafficBytes(rx: msg.ifm_data.ifi_ibytes, tx: msg.ifm_data.ifi_obytes)

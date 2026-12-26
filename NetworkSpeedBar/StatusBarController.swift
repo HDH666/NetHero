@@ -1,9 +1,22 @@
 import AppKit
 import ServiceManagement
 
+protocol LoginService {
+    var status: SMAppService.Status { get }
+    func register() throws
+    func unregister() throws
+    func openSettings()
+}
+
+extension SMAppService: LoginService {
+    func openSettings() { Self.openSystemSettingsLoginItems() }
+}
+
 final class StatusBarController: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: 34)
-    private let monitor = NetworkTrafficMonitor()
+    let menu = NSMenu()
+    private let monitor: NetworkTrafficMonitor
+    private let service: LoginService
     private let uploaded = NSMenuItem()
     private let downloaded = NSMenuItem()
     private let loginItem = NSMenuItem(title: "开机自启", action: #selector(toggleLogin), keyEquivalent: "")
@@ -11,9 +24,11 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     private var previous: (up: RateText, down: RateText)?
     private var tracking = false
 
-    override init() {
+    init(monitor: NetworkTrafficMonitor = NetworkTrafficMonitor(),
+         service: LoginService = SMAppService.mainApp) {
+        self.monitor = monitor
+        self.service = service
         super.init()
-        let menu = NSMenu()
         menu.delegate = self
         menu.autoenablesItems = false
         for row in [uploaded, downloaded] {
@@ -67,25 +82,24 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     private func updateLoginItem() {
-        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        loginItem.state = service.status == .enabled ? .on : .off
     }
 
     @objc private func toggleLogin() {
-        let service = SMAppService.mainApp
         defer { updateLoginItem() }
         do {
             switch service.status {
             case .enabled:
                 try service.unregister()
             case .requiresApproval:
-                SMAppService.openSystemSettingsLoginItems()
+                service.openSettings()
             case .notRegistered, .notFound:
                 try service.register()
                 if service.status == .requiresApproval {
-                    SMAppService.openSystemSettingsLoginItems()
+                    service.openSettings()
                 }
             @unknown default:
-                SMAppService.openSystemSettingsLoginItems()
+                service.openSettings()
             }
         } catch {
             let alert = NSAlert(error: error)

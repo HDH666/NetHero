@@ -21,6 +21,20 @@
                ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "ECB8F8FF658B4EE7A9EA2831"
+               BuildableName = "NetworkSpeedBarTests.xctest"
+               BlueprintName = "NetworkSpeedBarTests"
+               ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -39,6 +53,15 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "ECB8F8FF658B4EE7A9EA2831"
+               BuildableName = "NetworkSpeedBarTests.xctest"
+               BlueprintName = "NetworkSpeedBarTests"
+               ReferencedContainer = "container:NetworkSpeedBar.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>
