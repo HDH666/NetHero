@@ -65,22 +65,28 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     // A single template image avoids AppKit snapshotting a tree of subviews.
     static func icon(up: String, down: String) -> NSImage {
-        let width: CGFloat = 26
-        let image = NSImage(size: NSSize(width: width, height: 18), flipped: false) { _ in
+        // Reserve 6.5 pt for the arrow, 16 for three digits and 7.5 for the unit.
+        // Only the number's left edge may move as the rate changes.
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 8, weight: .regular)
+        let image = NSImage(size: NSSize(width: 30, height: 18), flipped: false) { _ in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            context.saveGState()
+            defer { context.restoreGState() }
+            context.textMatrix = .identity
+
+            func draw(_ text: String, at x: CGFloat, baseline: CGFloat, trailing: Bool = false) {
+                let label = NSAttributedString(string: text, attributes: [.font: font])
+                let line = CTLineCreateWithAttributedString(label)
+                let offset = trailing ? CTLineGetTypographicBounds(line, nil, nil, nil) : 0
+                context.textPosition = CGPoint(x: x - offset, y: baseline)
+                CTLineDraw(line, context)
+            }
+
             for (text, y, arrow) in [(up, CGFloat(9), "↑"), (down, CGFloat(0), "↓")] {
-                let line = (arrow + text) as NSString
-                var font = NSFont.systemFont(ofSize: 9)
-                let measured = line.size(withAttributes: [.font: font]).width
-                if measured > width {
-                    font = .systemFont(ofSize: 9 * width / measured)
-                }
-                let x = (width - line.size(withAttributes: [.font: font]).width) / 2
                 let baseline = y + (9 - font.capHeight) / 2
-                guard let context = NSGraphicsContext.current?.cgContext else { return false }
-                let label = NSAttributedString(string: line as String, attributes: [.font: font])
-                context.textMatrix = .identity
-                context.textPosition = CGPoint(x: x, y: baseline)
-                CTLineDraw(CTLineCreateWithAttributedString(label), context)
+                draw(arrow, at: 0, baseline: baseline)
+                draw(String(text.dropLast()), at: 22.5, baseline: baseline, trailing: true)
+                draw(String(text.suffix(1)), at: 22.5, baseline: baseline)
             }
             return true
         }
