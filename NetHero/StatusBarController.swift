@@ -46,6 +46,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         refresh()
         let interval: TimeInterval = 2
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in self?.refresh() }
+        timer.tolerance = 0.15
         timer.fireDate = Date(timeIntervalSinceNow: interval)
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
