@@ -3,7 +3,7 @@ import Combine
 import CoreText
 
 final class StatusBarController: NSObject, NSMenuDelegate {
-    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let item = NSStatusBar.system.statusItem(withLength: 34)
     private let monitor = NetworkMonitor()
     private let settings = AppSettings.shared
     private let menu = NSMenu()
@@ -11,8 +11,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     private var timer: Timer?
     private var subscription: AnyCancellable?
     private var previous = ""
-    private var layoutSubscription: AnyCancellable?
-    private var arrows = false
     private var tracking = false
 
     override init() {
@@ -21,7 +19,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         for _ in 0..<2 { menu.addItem(withTitle: "", action: nil, keyEquivalent: "").isEnabled = false }
         menu.addItem(.separator())
-        addAction("显示方向箭头", #selector(toggleArrows))
         addAction("重置统计", #selector(resetStatistics), "r")
         addAction("偏好设置…", #selector(showPreferences), ",")
         menu.addItem(.separator())
@@ -29,11 +26,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         item.menu = menu
         item.button?.toolTip = "上排为上传，下排为下载。点击查看本次累计流量。"
         item.button?.imagePosition = .imageOnly
-        layoutSubscription = settings.$arrows.sink { [weak self] enabled in
-            self?.arrows = enabled
-            self?.applyLayout()
-            self?.render()
-        }
         subscription = settings.$refreshInterval.sink { [weak self] interval in
             self?.schedule(interval.timeInterval)
         }
@@ -61,28 +53,22 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         if tracking { updateMenu() }
     }
 
-    private func applyLayout() {
-        item.length = arrows ? 34 : NSStatusItem.squareLength
-        menu.item(withTitle: "显示方向箭头")?.state = arrows ? .on : .off
-        previous = ""
-    }
-
     private func render() {
         let up = SpeedFormatter.tiny(monitor.speed.tx)
         let down = SpeedFormatter.tiny(monitor.speed.rx)
         let key = up + "/" + down
         guard key != previous else { return }
         previous = key
-        item.button?.image = Self.icon(up: up, down: down, arrows: arrows)
+        item.button?.image = Self.icon(up: up, down: down)
         item.button?.setAccessibilityLabel("上传 \(up) 每秒，下载 \(down) 每秒")
     }
 
     // A single template image avoids AppKit snapshotting a tree of subviews.
-    static func icon(up: String, down: String, arrows: Bool) -> NSImage {
-        let width: CGFloat = arrows ? 26 : 18
+    static func icon(up: String, down: String) -> NSImage {
+        let width: CGFloat = 26
         let image = NSImage(size: NSSize(width: width, height: 18), flipped: false) { _ in
             for (text, y, arrow) in [(up, CGFloat(9), "↑"), (down, CGFloat(0), "↓")] {
-                let line = (arrows ? arrow + text : text) as NSString
+                let line = (arrow + text) as NSString
                 var font = NSFont.systemFont(ofSize: 9)
                 let measured = line.size(withAttributes: [.font: font]).width
                 if measured > width {
@@ -114,10 +100,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) { tracking = true; updateMenu() }
     func menuDidClose(_ menu: NSMenu) { tracking = false }
-
-    @objc private func toggleArrows() {
-        settings.arrows.toggle()
-    }
 
     @objc func showPreferences() {
         if preferencesWindowController == nil {

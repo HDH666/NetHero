@@ -2,7 +2,7 @@
 
 [简体中文](README.zh.md)
 
-A compact macOS menu bar network monitor based on [eiis/NetworkSpeedBar v1.1.0](https://github.com/eiis/NetworkSpeedBar/tree/v1.1.0). It uses one square status item by default, with uploads on top and downloads below. The text uses the macOS system font. Optional arrows expand the item to 34 points.
+A compact macOS menu bar network monitor based on [eiis/NetworkSpeedBar v1.1.0](https://github.com/eiis/NetworkSpeedBar/tree/v1.1.0). The 34-point status item uses the macOS system font and always shows ↑ upload above ↓ download.
 
 Click the rates for session totals, reset, preferences and quit. A second launch reopens preferences if the menu bar is crowded. In preferences, pick a 0.5, 1 or 2 second interval. Session totals scale automatically. The compact title always uses abbreviated automatic units, with 1024 bytes per K.
 
