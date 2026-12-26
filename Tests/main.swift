@@ -37,3 +37,38 @@ precondition(result?.count == 1 && result?[1]?.rx == 5_000_000_000)
 precondition(records.dropLast().withUnsafeBytes { NetworkMonitor.parse($0) } == nil)
 precondition(SpeedFormatter.formatBytes(1 << 21) == "2.00 MB")
 print("Formatting, interface changes, 64-bit counters and VPN exclusion passed.")
+
+// Compare rendered columns, including the two rows at Retina scale.
+import AppKit
+func columns(_ value: String, scale: Int) -> ([UInt8], [UInt8]) {
+    let image = StatusBarController.icon(up: value, down: value)
+    let width = 30 * scale
+    let height = 18 * scale
+    let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+                                  bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                  colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    bitmap.size = image.size
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+    image.draw(in: NSRect(origin: .zero, size: image.size))
+    NSGraphicsContext.restoreGraphicsState()
+    func pixels(_ xs: Range<Int>) -> [UInt8] {
+        (0..<height).flatMap { y in
+            xs.map { x in bitmap.bitmapData![y * bitmap.bytesPerRow + 4 * x + 3] }
+        }
+    }
+    return (pixels(0..<(6 * scale)), pixels((23 * scale)..<width))
+}
+for scale in [1, 2] {
+    let arrow = columns("0B", scale: scale).0
+    precondition(arrow.contains { $0 != 0 })
+    for unit in ["B", "K", "M", "G"] {
+        let suffix = columns("0" + unit, scale: scale).1
+        precondition(suffix.contains { $0 != 0 })
+        for number in ["1", "11", "1.2", "999", "888"] {
+            let actual = columns(number + unit, scale: scale)
+            precondition(actual.0 == arrow && actual.1 == suffix, "Unstable columns for \(number)\(unit)")
+        }
+    }
+}
+print("Arrow and unit columns are stable at 1x and 2x.")
