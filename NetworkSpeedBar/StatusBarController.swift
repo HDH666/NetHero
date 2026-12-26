@@ -1,10 +1,12 @@
 import AppKit
+import ServiceManagement
 
 final class StatusBarController: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: 34)
     private let monitor = NetworkMonitor()
     private let uploaded = NSMenuItem()
     private let downloaded = NSMenuItem()
+    private let loginItem = NSMenuItem(title: "开机自启", action: #selector(toggleLogin), keyEquivalent: "")
     private var timer: Timer?
     private var previous: (up: RateText, down: RateText)?
     private var tracking = false
@@ -20,6 +22,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(withTitle: "重置统计", action: #selector(resetStatistics), keyEquivalent: "r").target = self
+        loginItem.target = self
+        menu.addItem(loginItem)
         menu.addItem(withTitle: "退出", action: #selector(quit), keyEquivalent: "q").target = self
         item.menu = menu
         item.button?.toolTip = "上排为上传，下排为下载。点击查看本次累计流量。"
@@ -56,7 +60,41 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         if downloaded.title != rx { downloaded.title = rx }
     }
 
-    func menuWillOpen(_ menu: NSMenu) { tracking = true; updateMenu() }
+    func menuWillOpen(_ menu: NSMenu) {
+        tracking = true
+        updateMenu()
+        updateLoginItem()
+    }
+
+    private func updateLoginItem() {
+        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+    }
+
+    @objc private func toggleLogin() {
+        let service = SMAppService.mainApp
+        defer { updateLoginItem() }
+        do {
+            switch service.status {
+            case .enabled:
+                try service.unregister()
+            case .requiresApproval:
+                SMAppService.openSystemSettingsLoginItems()
+            case .notRegistered, .notFound:
+                try service.register()
+                if service.status == .requiresApproval {
+                    SMAppService.openSystemSettingsLoginItems()
+                }
+            @unknown default:
+                SMAppService.openSystemSettingsLoginItems()
+            }
+        } catch {
+            let alert = NSAlert(error: error)
+            alert.messageText = "无法更改开机自启设置"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
+    }
+
     func menuDidClose(_ menu: NSMenu) { tracking = false }
 
     @objc private func resetStatistics() {
