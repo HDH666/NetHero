@@ -35,3 +35,9 @@ open .build/NetworkSpeedBar.app
 本分支使用独立的应用标识符。上游的 Homebrew cask 和 DMG 安装的是原版。
 
 [MIT 许可证](LICENSE)
+
+## 制作 DMG
+
+在装有 Python 3.13 和 Xcode 命令行工具的 Apple 芯片 Mac 上运行 `./package-dmg.sh`，或运行 `./package-dmg.sh 路径/安装包.zip` 复用已签名的应用。脚本在 `.build/` 中创建独立的 Python 环境，将 DMG 和 SHA-256 校验文件写入 `.build/release/`。打开镜像后，将应用拖入「应用程序」文件夹。
+
+发布与 `App.xcconfig` 版本对应的 GitHub Release（标签格式为 `v主版本.次版本.修订号`）时，GitHub Actions 自动补充 DMG。工作流优先使用该版本的 arm64 ZIP，缺少 ZIP 时从标签构建，已有 DMG 时跳过。
