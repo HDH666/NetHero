@@ -35,4 +35,5 @@ let records = record("en0", index: 1) + record("utun2", index: 2)
 let result = records.withUnsafeBytes { NetworkMonitor.parse($0) }
 precondition(result?.count == 1 && result?[1]?.rx == 5_000_000_000)
 precondition(records.dropLast().withUnsafeBytes { NetworkMonitor.parse($0) } == nil)
+precondition(SpeedFormatter.formatBytes(1 << 21) == "2.00 MB")
 print("Formatting, interface changes, 64-bit counters and VPN exclusion passed.")

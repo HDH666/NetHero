@@ -19,7 +19,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         super.init()
         menu.delegate = self
         menu.autoenablesItems = false
-        for _ in 0..<4 { menu.addItem(withTitle: "", action: nil, keyEquivalent: "").isEnabled = false }
+        for _ in 0..<2 { menu.addItem(withTitle: "", action: nil, keyEquivalent: "").isEnabled = false }
         menu.addItem(.separator())
         addAction("显示方向箭头", #selector(toggleArrows))
         addAction("重置统计", #selector(resetStatistics), "r")
@@ -27,7 +27,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         addAction("退出", #selector(quit), "q")
         item.menu = menu
-        item.button?.toolTip = "上排为上传，下排为下载。点击查看完整速率。"
+        item.button?.toolTip = "上排为上传，下排为下载。点击查看本次累计流量。"
         item.button?.imagePosition = .imageOnly
         layoutSubscription = settings.$arrows.sink { [weak self] enabled in
             self?.arrows = enabled
@@ -63,7 +63,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     private func applyLayout() {
         item.length = arrows ? 34 : NSStatusItem.squareLength
-        menu.item(at: 5)?.state = arrows ? .on : .off
+        menu.item(withTitle: "显示方向箭头")?.state = arrows ? .on : .off
         previous = ""
     }
 
@@ -103,10 +103,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     private func updateMenu() {
-        let unit = settings.displayUnit
         let lines = [
-            "↑ 上传  " + SpeedFormatter.formatSpeed(monitor.speed.tx, preference: unit),
-            "↓ 下载  " + SpeedFormatter.formatSpeed(monitor.speed.rx, preference: unit),
             "本次上传  " + SpeedFormatter.formatBytes(monitor.total.tx),
             "本次下载  " + SpeedFormatter.formatBytes(monitor.total.rx)
         ]

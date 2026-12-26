@@ -31,37 +31,12 @@ enum RefreshIntervalOption: String, CaseIterable, Identifiable {
     }
 }
 
-enum DisplayUnitPreference: String, CaseIterable, Identifiable {
-    case automatic
-    case kilobytes
-    case megabytes
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .automatic:
-            return "自动"
-        case .kilobytes:
-            return "固定为 KB/s"
-        case .megabytes:
-            return "固定为 MB/s"
-        }
-    }
-}
-
 final class AppSettings: ObservableObject {
     static let shared = AppSettings()
 
     @Published var refreshInterval: RefreshIntervalOption {
         didSet {
             defaults.set(refreshInterval.rawValue, forKey: Keys.refreshInterval)
-        }
-    }
-
-    @Published var displayUnit: DisplayUnitPreference {
-        didSet {
-            defaults.set(displayUnit.rawValue, forKey: Keys.displayUnit)
         }
     }
 
@@ -77,14 +52,10 @@ final class AppSettings: ObservableObject {
         refreshInterval = RefreshIntervalOption(
             rawValue: defaults.string(forKey: Keys.refreshInterval) ?? ""
         ) ?? .oneSecond
-        displayUnit = DisplayUnitPreference(
-            rawValue: defaults.string(forKey: Keys.displayUnit) ?? ""
-        ) ?? .automatic
     }
 }
 
 private enum Keys {
     static let arrows = "settings.arrows"
     static let refreshInterval = "settings.refreshInterval"
-    static let displayUnit = "settings.displayUnit"
 }
